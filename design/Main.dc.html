@@ -17,6 +17,7 @@ body{margin:0;background:#080B08}
 a{color:#EDEBE5}a:hover{color:#FFFFFF}
 .lbl{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#979D97}
 .card{background:#0E130F;border:1px solid transparent;border-radius:16px}
+@media (max-width:600px){.android-card{padding:24px !important;gap:24px !important}.android-card h2{font-size:32px !important}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none}
 .btn-primary{background:#EDEBE5;color:#080B08}.btn-primary:hover{background:#FFFFFF;color:#080B08}
 .btn-outline{border:1px solid #2C322D;color:#EDEBE5}.btn-outline:hover{border-color:#979D97;color:#FFFFFF}
@@ -100,7 +101,7 @@ a{color:#EDEBE5}a:hover{color:#FFFFFF}
   <!-- Hero -->
   <section class="hero" style="position:relative;max-width:1200px;margin:0 auto;padding:56px 24px 40px;display:flex;flex-wrap:wrap;align-items:center;gap:48px">
     <div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px">
-      <span class="lbl" style="color:#EDEBE5">For iPhone, iPad, Mac and Apple TV</span>
+      <span class="lbl" style="color:#EDEBE5">For iPhone, iPad, Mac, Apple TV and Android TV</span>
       <h1 style="margin:0;font-size:68px;line-height:1.02;letter-spacing:-.025em;font-weight:700">Find the match. Fix the stream. Keep watching.</h1>
       <p style="margin:0;font-size:21px;line-height:1.45;color:#EDEBE5;max-width:560px">When a stream stops, Amaviro works out why and switches to what works, so you're back on the match in seconds.</p>
       <div id="download" style="display:flex;flex-wrap:wrap;gap:12px;padding-top:6px">
@@ -109,6 +110,7 @@ a{color:#EDEBE5}a:hover{color:#FFFFFF}
           Download on the App Store
         </a>
         <a class="btn btn-outline" href="Support.dc.html#beta">Join the TestFlight Beta</a>
+        <a class="btn btn-outline" href="#android">Get It on Android TV</a>
       </div>
       <p style="margin:0;font-size:14px;color:#979D97">No channels or streams included. Bring your own subscription.</p>
     </div>
@@ -438,6 +440,36 @@ a{color:#EDEBE5}a:hover{color:#FFFFFF}
     </div>
   </section>
 
+  <!-- Android TV and Fire TV: Downloader codes for both APKs (they always fetch the newest version) -->
+  <section id="android" style="max-width:1200px;margin:0 auto;padding:30px 24px 90px">
+    <div class="card android-card" style="padding:48px;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+      <div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:16px">
+        <span class="lbl" style="color:#52CD86">New · Android TV beta</span>
+        <h2 style="margin:0;font-size:40px;line-height:1.1;letter-spacing:-.02em;font-weight:700">On Android TV, Google TV and Fire TV.</h2>
+        <p style="margin:0;font-size:17px;line-height:1.55;color:#979D97">Install it with the free Downloader app. Open Downloader, type the code for your device, and press Go. Amaviro offers each new version by itself, so you only do this once.</p>
+        <ol style="margin:0;padding-left:20px;font-size:16px;line-height:1.7;color:#EDEBE5">
+          <li>Install <b>Downloader</b> by AFTVnews from your TV's app store.</li>
+          <li>Allow Downloader to install apps when your TV asks.</li>
+          <li>Type the code below into Downloader and install Amaviro.</li>
+        </ol>
+      </div>
+      <div style="flex:1 1 420px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+        <div style="border:1px solid #2C322D;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:8px">
+          <span class="lbl">Most devices · 32-bit</span>
+          <span style="font-family:'Geist Mono',monospace;font-size:40px;font-weight:600;letter-spacing:.04em;color:#FBD509">4428276</span>
+          <span style="font-size:14px;line-height:1.5;color:#979D97">Fire TV Sticks and older boxes. Works on every device, so pick this if you're not sure.</span>
+          <a href="https://github.com/02023698/amaviro-site/releases/latest/download/Amaviro-armeabi.apk" style="font-size:14px;color:#EDEBE5">Or download the APK</a>
+        </div>
+        <div style="border:1px solid #2C322D;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:8px">
+          <span class="lbl">Newer devices · 64-bit</span>
+          <span style="font-family:'Geist Mono',monospace;font-size:40px;font-weight:600;letter-spacing:.04em;color:#52CD86">1860408</span>
+          <span style="font-size:14px;line-height:1.5;color:#979D97">Google TV Streamer, Chromecast with Google TV, Fire TV Cube and recent Android TV boxes.</span>
+          <a href="https://github.com/02023698/amaviro-site/releases/latest/download/Amaviro-arm64.apk" style="font-size:14px;color:#EDEBE5">Or download the APK</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Privacy -->
   <section style="max-width:1200px;margin:0 auto;padding:30px 24px 90px">
     <div class="card privacy-card" style="padding:48px;display:flex;flex-wrap:wrap;gap:40px;align-items:center">
@@ -522,7 +554,7 @@ a{color:#EDEBE5}a:hover{color:#FFFFFF}
         </div>
       </div>
     </div>
-    <p style="max-width:1200px;margin:0 auto;padding:0 24px 40px;font-size:12px;line-height:1.6;color:#808781">Apple, Apple TV, iPhone, iPad and Mac are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.</p>
+    <p style="max-width:1200px;margin:0 auto;padding:0 24px 40px;font-size:12px;line-height:1.6;color:#808781">Apple, Apple TV, iPhone, iPad and Mac are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Android, Android TV and Google TV are trademarks of Google LLC. Fire TV is a trademark of Amazon.com, Inc. or its affiliates. Downloader is an app by AFTVnews, not connected with Amaviro.</p>
   </footer>
 </div>
 </x-dc>
@@ -737,7 +769,7 @@ class Component extends DCLogic {
       ],
       faq: [
         { q: 'Does Amaviro come with channels?', a: 'No. Amaviro is a player. You add the subscription you already have from your TV provider: an Xtream login, an M3U playlist or a MAG portal.' },
-        { q: 'Which devices does it work on?', a: 'iPhone, iPad, Mac (Apple silicon) and Apple TV. Set up Apple TV from your iPhone in about a minute.' },
+        { q: 'Which devices does it work on?', a: 'iPhone, iPad, Mac (Apple silicon) and Apple TV. Set up Apple TV from your iPhone in about a minute. On Android TV, Google TV and Fire TV, install the beta with the Downloader app: code 4428276 works on every device, or 1860408 for newer 64-bit ones.' },
         { q: 'Is it free?', a: 'Watching is free: Live TV, the guide, films, series, sports and search. Amaviro Plus adds Fix It, more providers, Multiview with four screens, Family and more.' },
         { q: 'Where are my logins kept?', a: 'On your devices, in the Keychain. If you turn on iCloud sync, they go through iCloud Keychain, encrypted end to end. Amaviro has no servers that see them.' }
       ]
