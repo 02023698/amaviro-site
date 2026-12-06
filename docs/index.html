@@ -104,6 +104,20 @@ footer a{color:#A3A9A2}
 #rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:10px}
 #rail a{width:10px;height:10px;border-radius:50%;background:rgba(237,235,229,.25);display:block}
 #rail a.on{background:var(--g);box-shadow:0 0 10px var(--g)}
+/* The city dock: what the camera is following, and the sky (time, season, weather). */
+#dock{position:fixed;right:44px;bottom:18px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(50vw - 60px);transition:opacity .25s}
+#dock.away{opacity:0;pointer-events:none}
+#dock [hidden]{display:none}
+.dockrow{display:flex;gap:8px;align-items:center;justify-content:flex-end;max-width:100%}
+.chip{display:flex;align-items:center;gap:10px;padding:5px 5px 5px 14px;border-radius:999px;background:rgba(9,13,11,.9);border:1px solid rgba(82,205,134,.35);font-size:13.5px;white-space:nowrap}
+.chip button{min-height:32px;padding:4px 12px;border-radius:999px;font-size:13px;color:var(--g);border-color:rgba(82,205,134,.4)}
+#skyBtn{border-radius:999px;min-height:36px;padding:6px 14px;font-size:13.5px;background:rgba(9,13,11,.82);color:#C7CCC6;white-space:nowrap}
+.tapHint{font-size:12.5px;color:var(--mute);text-shadow:0 1px 6px rgba(0,0,0,.95)}
+@media (max-width:860px){
+  #dock{top:62px;bottom:auto;left:12px;right:12px;max-width:none;align-items:stretch}
+  .dockrow{justify-content:flex-start}
+  .tapHint{display:none}
+}
 @media (max-width:860px){
   .wide{display:none}
 
@@ -135,6 +149,11 @@ footer a{color:#A3A9A2}
   </div>
 </nav>
 <div id="rail" aria-hidden="true"></div>
+<div id="dock">
+  <div class="dockrow" id="viewRow" hidden><div class="chip"><span id="viewName"></span><button id="viewStop">Back to the Tour</button></div></div>
+  <div class="dockrow"><span class="tapHint" id="tapHint">Click anything in the city to follow it.</span><button id="skyBtn" title="Change the sky"></button></div>
+</div>
+<div class="lbl" id="viewLbl"></div>
 
 <main>
 <section id="top" data-shot="hero">
@@ -154,7 +173,7 @@ footer a{color:#A3A9A2}
         <ol class="steps"><li>Get the <b>Downloader</b> app from your TV's app store.</li><li>Say yes when it asks to install apps.</li><li>Type your code and press Go.</li></ol>
       </div>
       <div class="hint">No channels included. You bring your own TV subscription.</div>
-      <div class="here"><span>Showing <b id="heroCity">London</b> tonight.</span><button id="locate2" class="linkbtn">Show My City</button></div>
+      <div class="here"><span>Showing <b id="heroCity">London</b> <span id="heroWhen">tonight</span>.</span><button id="locate2" class="linkbtn">Show My City</button></div>
     </div>
   </div>
 </section>
@@ -364,7 +383,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x05080a, 120, 240);
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 600);
-scene.add(new THREE.HemisphereLight(0x5a78a8, 0x0a0f0c, 0.55));
+const hemi = new THREE.HemisphereLight(0x5a78a8, 0x0a0f0c, 0.55); scene.add(hemi);
 const moon = new THREE.DirectionalLight(0x9db8ff, 0.7); moon.position.set(-40, 80, 30); scene.add(moon);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, cam));
@@ -380,13 +399,15 @@ function resize() {
 addEventListener('resize', resize);
 
 // ---------- Shared materials ----------
-function windowTexture(seed, rows) {
+// Facades: the night copy is lit windows on dark walls; the day copy is pale walls with dark glass. The material
+// fades from one to the other (the day one as colour, the night one as glow), so dusk is a smooth blend.
+function windowTexture(seed, rows, day) {
   const c = document.createElement('canvas'); c.width = 32; c.height = 64;
   const g = c.getContext('2d'), r = rng(seed);
-  g.fillStyle = '#0e141d'; g.fillRect(0, 0, 32, 64);
+  g.fillStyle = day ? '#a9b1b8' : '#0e141d'; g.fillRect(0, 0, 32, 64);
   for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) {
     const p = r();
-    g.fillStyle = p < 0.28 ? '#ffcf86' : p < 0.36 ? '#a9d8ff' : p < 0.38 ? '#7fe0a8' : '#151d28';
+    g.fillStyle = day ? (p < 0.3 ? '#5f7486' : '#3e4c5a') : p < 0.28 ? '#ffcf86' : p < 0.36 ? '#a9d8ff' : p < 0.38 ? '#7fe0a8' : '#151d28';
     g.fillRect(2 + x * 8, 3 + y * 8, 4, 4);
   }
   const t = new THREE.CanvasTexture(c);
@@ -394,7 +415,8 @@ function windowTexture(seed, rows) {
   return t;
 }
 const roofMat = new THREE.MeshStandardMaterial({ color: 0x18212c, roughness: 0.9 });
-const sideMats = [1, 2, 5].map((rows, i) => { const t = windowTexture(11 + i, rows); return new THREE.MeshStandardMaterial({ color: 0x8090a8, map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.85 }); });
+const sideMats = [1, 2, 5].map((rows, i) => { const t = windowTexture(11 + i, rows), d = windowTexture(11 + i, rows, true);
+  return new THREE.MeshStandardMaterial({ color: 0x1a212c, map: d, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.85 }); });
 const boxGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
 const glow = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, blending: o < 1 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: o >= 1 });
 
@@ -497,6 +519,8 @@ function buildStadium(grp, sp) {
 const carCol = new THREE.Color(); let bandAng = 0.26;
 let world = null, labels = [], arcs = [], famArcs = [], matches = [], servers = [], cars = null, carData = [], streamDots = null, famDots = null, homes = [];
 let currentCity = null, billboard = null, hub = null, family = [];
+let grid = null, groundPaint = null, trees = null, buildingMeshes = [], groundMeshes = [];
+const junctions = new Map();
 const G = 24, S = 2;
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function hash(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
@@ -570,13 +594,8 @@ function buildCity(cfg) {
   const serverSpots = place(3, 5, 19, 7), billboardSpot = place(1, 2, 14, 12, 1);
 
   // Ground texture: roads, lanes, water, parks.
+  // (painted by paintGround, again whenever the season or the snow changes)
   const px = 16, cv = document.createElement('canvas'); cv.width = cv.height = N * px;
-  const g = cv.getContext('2d');
-  g.fillStyle = '#0b100e'; g.fillRect(0, 0, cv.width, cv.height);
-  const col = { road: '#2a3631', lane: '#151c19', water: '#123c6a', bridge: '#3a4842', park: '#143a22', edge: '#0d1311', block: '#0e1411', site: '#121a16' };
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { g.fillStyle = col[type[i][j]]; g.fillRect(i * px, j * px, px, px); }
-  g.strokeStyle = 'rgba(255,214,140,.22)'; g.lineWidth = 1; g.setLineDash([4, 6]);
-  for (let k = -G; k <= G; k += 6) { const p = (k + G) * px + px / 2; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, cv.height); g.moveTo(0, p); g.lineTo(cv.width, p); g.stroke(); }
   const gt = new THREE.CanvasTexture(cv); gt.colorSpace = THREE.SRGBColorSpace; gt.anisotropy = 4;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(N * S, N * S), new THREE.MeshStandardMaterial({ map: gt, emissive: 0xffffff, emissiveMap: gt, emissiveIntensity: 0.6, roughness: 1 }));
   ground.material.userData.own = true; ground.userData.own = true;
@@ -584,13 +603,12 @@ function buildCity(cfg) {
   // Outskirts: the city carries on past the board, quieter and lower, until the night fog takes it, so big and wide
   // screens show more city instead of an edge. Same roads and water as the centre, drawn coarser, under the main ground.
   const GO = G + 30, NO = GO * 2 + 1, po = 6, cvo = document.createElement('canvas'); cvo.width = cvo.height = NO * po;
-  const go = cvo.getContext('2d'); go.fillStyle = '#0b100e'; go.fillRect(0, 0, cvo.width, cvo.height);
-  const outer = [];
+  const outer = [], otype = [];
   for (let i = 0; i < NO; i++) for (let j = 0; j < NO; j++) {
     const x = i - GO, z = j - GO; if (Math.abs(x) <= G && Math.abs(z) <= G) continue;
     const main = x % 6 === 0 || z % 6 === 0, minor = (x % 3 === 0 || z % 3 === 0), water = isWater(cfg, x, z);
     const t = water ? (main && (x % 12 === 0 || z % 12 === 0) ? 'bridge' : 'water') : main ? 'road' : minor ? 'lane' : 'block';
-    go.fillStyle = col[t]; go.fillRect(i * po, j * po, po, po);
+    otype.push(i, j, t);
     if (t !== 'block') continue;
     const far = (Math.max(Math.abs(x), Math.abs(z)) - G) / 30;   // 0 at the board's edge, 1 at the outskirts' rim
     if (r() > 0.8 * (1 - far * 0.85)) continue;
@@ -599,6 +617,8 @@ function buildCity(cfg) {
   const gto = new THREE.CanvasTexture(cvo); gto.colorSpace = THREE.SRGBColorSpace;
   const groundO = new THREE.Mesh(new THREE.PlaneGeometry(NO * S, NO * S), new THREE.MeshStandardMaterial({ map: gto, emissive: 0xffffff, emissiveMap: gto, emissiveIntensity: 0.45, roughness: 1 }));
   groundO.material.userData.own = true; groundO.userData.own = true; groundO.rotation.x = -Math.PI / 2; groundO.position.y = -0.03; world.add(groundO);
+  grid = type; groundMeshes = [ground, groundO];
+  groundPaint = { type, N, px, cv, gt, otype, NO, po, cvo, gto, ground, groundO, key: '' };
   if (cfg.hill) { const h = new THREE.Mesh(new THREE.ConeGeometry(7, 5, 7), new THREE.MeshStandardMaterial({ color: 0x14201a, flatShading: true })); h.position.set(cfg.hill[0] * S, 0, cfg.hill[1] * S); h.geometry.translate(0, 2.5, 0); world.add(h); }
 
   // Buildings: three instanced meshes by height, so windows keep their size.
@@ -616,12 +636,26 @@ function buildCity(cfg) {
   }
   const allBuildings = lists.flat();
   lists[0].push(...outer);
+  buildingMeshes = [];
   lists.forEach((L, k) => {
     if (!L.length) return;
     const mesh = new THREE.InstancedMesh(boxGeo, [sideMats[k], sideMats[k], roofMat, roofMat, sideMats[k], sideMats[k]], L.length);
     L.forEach((b, n) => { m4.compose(new THREE.Vector3(b.x, 0, b.z), q, new THREE.Vector3(b.w, b.h, b.d)); mesh.setMatrixAt(n, m4); mesh.setColorAt(n, tint.setHSL(0.6, 0.1, 0.55 + r() * 0.45)); });
+    mesh.userData.list = L; buildingMeshes.push(mesh);
     world.add(mesh);
   });
+
+  // Trees in the parks: their leaves follow the season (blossom, full green, orange and red, bare, snow).
+  const treeSpots = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (type[i][j] === 'park')
+    for (let n = 0; n < 4; n++) treeSpots.push({ x: (i - G + (r() - 0.5) * 0.8) * S, z: (j - G + (r() - 0.5) * 0.8) * S, s: 0.75 + r() * 0.6, k: r() });
+  if (treeSpots.length) {
+    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.1, 0.7, 5).translate(0, 0.35, 0), new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 1 }), treeSpots.length);
+    const crowns = new THREE.InstancedMesh(new THREE.ConeGeometry(0.5, 1.2, 6).translate(0, 1.15, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }), treeSpots.length);
+    for (const o of [trunks, crowns]) { o.userData.own = true; o.material.userData.own = true; world.add(o); }
+    treeSpots.forEach((t, n) => { m4.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(t.s, t.s, t.s)); trunks.setMatrixAt(n, m4); });
+    trees = { spots: treeSpots, trunks, crowns, key: '' };
+  } else trees = null;
 
 
   // Stadiums.
@@ -650,15 +684,20 @@ function buildCity(cfg) {
   });
 
 
-  // Traffic: little lights on the main roads.
-  carData = []; const nCars = 220;
-  cars = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), glow(0xffffff), nCars);
-  for (let n = 0; n < nCars; n++) {
-    const alongX = r() < 0.5, lane = (Math.round((r() * 2 - 1) * G / 6) * 6) * S + (r() < 0.5 ? -0.35 : 0.35);
-    carData.push({ alongX, lane, p: (r() * 2 - 1) * G * S, v: (0.8 + r() * 1.4) * (r() < 0.5 ? -1 : 1) * 3 });
-    cars.setColorAt(n, bandCur[0]);
+  // Traffic: cars drive the main roads on the left, turn at junctions, keep their distance and give way (see stepTraffic).
+  carData = []; junctions.clear();
+  const lines = []; for (let L = -G * S; L <= G * S; L += JN) lines.push(L);
+  for (let tries = 0; carData.length < 220 && tries < 4000; tries++) {
+    const ax = r() < 0.5 ? 0 : 1, L = lines[Math.floor(r() * lines.length)], a = lines[Math.floor(r() * (lines.length - 1))], d = r() < 0.5 ? 1 : -1;
+    const from = d > 0 ? a : a + JN; if (!segOk(ax, L, from, d)) continue;
+    const p = from + d * (1.5 + r() * (JN - 3));
+    if (carData.some((c) => c.ax === ax && c.L === L && c.d === d && Math.abs(c.p - p) < 1.4)) continue;
+    const c = { ax, d, L, p, nj: from + d * JN, v: 0, vmax: 2.6 + r() * 2.4, wait: 0, res: null, hold: null, relAt: 0, next: null, x: 0, z: 0 };
+    carXZ(c); c.x = c.lx; c.z = c.lz; carData.push(c);
   }
-  cars.frustumCulled = false; world.add(cars);
+  cars = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), glow(0xffffff), Math.max(1, carData.length));
+  carData.forEach((c, n) => cars.setColorAt(n, bandCur[0]));
+  cars.count = carData.length; cars.frustumCulled = false; world.add(cars);
 
 
   // The screen tower: a tall building near the centre with a four-way Multiview screen on its roof.
@@ -693,6 +732,7 @@ function buildCity(cfg) {
   $('cityName').textContent = cfg.name; $('heroCity').textContent = cfg.name;
   renderCities();
   renderMatch(); renderFix();
+  endView(); paintSeason();
 }
 
 // ---------- Widgets in the city: Server Health rises from the provider's mast, Family from your home ----------
@@ -758,8 +798,13 @@ function rebuildArcs() {
 function addLabel(l) { l.el = document.createElement('div'); l.el.className = l.cls || 'lbl'; $('labels').append(l.el); labels.push(l); }
 const v3 = new THREE.Vector3(); let firstWdgH = 160;
 function placeLabels() {
+  const vl = $('viewLbl');
+  if (view && camSettled > 0.6) { const html = view.info ? view.info() : esc(view.name); if (html !== vl._h) { vl.innerHTML = html; vl._h = html; }
+    v3.copy(view.t()); v3.y += view.lift ?? 1.8; v3.project(cam); vl.style.display = 'flex';
+    vl.style.transform = `translate(${(v3.x + 1) / 2 * innerWidth}px,${(1 - v3.y) / 2 * innerHeight}px) translate(-50%,-100%)`; }
+  else if (vl.style.display !== 'none') vl.style.display = 'none';
   for (const l of labels) {
-    const on = l.section === active && camSettled > 0.6;
+    const on = !view && l.section === active && camSettled > 0.6;
     if (!on) { if (l.shown) { l.el.style.display = 'none'; l.shown = false; } continue; }
     const html = l.html(); if (html !== l.last) { l.el.innerHTML = html; l.last = html; }
     v3.copy(l.pos); v3.y += l.lift ?? 1.6; v3.project(cam);
@@ -790,15 +835,29 @@ const SHOTS = {
 let active = 'hero', camSettled = 0;
 const camT = new THREE.Vector3(), cur = { zoom: 1.05, az: BASE_AZ }; let drift = 0;
 function aimCamera(dt, jump) {
+  if (view) return aimView(dt);
   const s = SHOTS[active](), k = jump || still ? 1 : 1 - Math.exp(-dt * 2.2);
   if (s.drift && !still) drift += dt * 0.035;
   const az = s.az + (s.drift ? drift : 0);
   const before = camT.distanceTo(s.t) + Math.abs(cur.zoom - s.zoom) * 6;
   camT.lerp(s.t, k); cur.zoom += (s.zoom - cur.zoom) * k; cur.az += (az - cur.az) * k;
   camSettled = before < 1.2 ? Math.min(1, camSettled + dt * 2) : Math.max(0, camSettled - dt * 4);
+  placeCam(cur.zoom);
+}
+// A flight: rises out (zooms back) halfway, then settles on the target; a moving target is then tracked closely.
+function aimView(dt) {
+  const tg = view.t(), u = still ? 1 : Math.min(1, (performance.now() - view.t0) / 1700);
+  let zoom;
+  if (u < 1) { const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    camT.copy(view.from.t).lerp(tg, e); cur.az = view.from.az + (view.az - view.from.az) * e;
+    zoom = (view.from.zoom + (view.zoom - view.from.zoom) * e) * (1 - 0.4 * Math.sin(Math.PI * u)); cur.zoom = zoom; camSettled = 0; }
+  else { camT.lerp(tg, 1 - Math.exp(-dt * 8)); cur.zoom += (view.zoom - cur.zoom) * (1 - Math.exp(-dt * 3)); camSettled = Math.min(1, camSettled + dt * 2); }
+  placeCam(cur.zoom);
+}
+function placeCam(zoom) {
   const pol = 0.95, R = 140;
   cam.position.set(camT.x + R * Math.sin(pol) * Math.sin(cur.az), camT.y + R * Math.cos(pol), camT.z + R * Math.sin(pol) * Math.cos(cur.az));
-  cam.lookAt(camT); cam.zoom = cur.zoom;
+  cam.lookAt(camT); cam.zoom = zoom;
   const ox = offX / cur.zoom, oy = offY / cur.zoom;
   cam.left = -viewW / 2 + ox; cam.right = viewW / 2 + ox; cam.top = viewH / 2 + oy; cam.bottom = -viewH / 2 + oy;
   cam.updateProjectionMatrix();
@@ -824,7 +883,7 @@ function pickSection() {
   const mid = innerHeight * 0.5; let best = sections[0];
   for (const s of sections) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { best = s; break; } }
   const shot = best.dataset.shot;
-  if (shot !== active) { leave(active); active = shot; enter(active); }
+  if (shot !== active) { leave(active); active = shot; enter(active); endView(); }
   document.querySelectorAll('#rail a').forEach((a) => a.classList.toggle('on', a.dataset.id === best.id));
 }
 addEventListener('scroll', pickSection, { passive: true });
@@ -924,26 +983,277 @@ $('locate').addEventListener('click', () => {
   }, () => { hint.textContent = "Location wasn't allowed here. Pick your city instead."; }, { maximumAge: 600000, timeout: 8000 });
 });
 
+// ---------- Life: the traffic loop. Cars drive on the left, queue behind each other, and give way at junctions ----------
+// Cars on one road can cross a junction together (straight on, or turning left); crossing traffic gives way to them, and a
+// right turn waits for a clear junction. A car only goes in when the road it's heading into has room (never blocking the box).
+const JN = 12, LANE = 0.35;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+function cellType(xw, zw) { return grid?.[Math.round(xw / S) + G]?.[Math.round(zw / S) + G]; }
+function segOk(ax, L, from, d) {
+  for (let k = 1; k <= 6; k++) { const a = from + d * k * S, t = ax ? cellType(L, a) : cellType(a, L); if (t !== 'road' && t !== 'bridge') return false; }
+  return true;
+}
+function carXZ(c) { c.lx = c.ax ? c.L + LANE * c.d : c.p; c.lz = c.ax ? c.p : c.L - LANE * c.d; }
+const jKey = (jx, jz) => (jx / JN + 20) * 64 + (jz / JN + 20);
+const laneKey = (ax, d, L) => ax * 1000 + (d > 0 ? 500 : 0) + L / JN + 20;
+function chooseExit(c) {
+  const jx = c.ax ? c.L : c.nj, jz = c.ax ? c.nj : c.L, left = c.ax ? c.d : -c.d;
+  const opts = [[c.ax, c.d, 0.55, false], [1 - c.ax, left, 0.25, false], [1 - c.ax, -left, 0.2, true]].filter(([ax, d]) => segOk(ax, ax ? jx : jz, ax ? jz : jx, d));
+  let pick = null, roll = Math.random() * opts.reduce((s, o) => s + o[2], 0);
+  for (const o of opts) { roll -= o[2]; if (roll <= 0) { pick = o; break; } }
+  pick = pick || opts[0] || [c.ax, -c.d, 1, true];                   // a dead end: turn round
+  return { ax: pick[0], d: pick[1], L: pick[0] ? jx : jz, from: pick[0] ? jz : jx, key: jKey(jx, jz), excl: pick[3] };
+}
+function roomIn(lanes, nx) {
+  const arr = lanes.get(laneKey(nx.ax, nx.d, nx.L)); if (!arr) return true;
+  for (const o of arr) { const s = (o.p - nx.from) * nx.d; if (s > -0.6 && s < 2.4) return false; }
+  return true;
+}
+function enterJ(c, nx) {
+  const o = junctions.get(nx.key);
+  if (!o) { junctions.set(nx.key, { ax: c.ax, excl: nx.excl, n: 1 }); return true; }
+  if (o.excl || nx.excl || o.ax !== c.ax) return false;
+  o.n++; return true;
+}
+function leaveJ(key) { const o = junctions.get(key); if (o && --o.n <= 0) junctions.delete(key); }
+function release(c) { if (c.hold != null && c.ownsHold) leaveJ(c.hold); if (c.res != null && c.owns) leaveJ(c.res); c.hold = c.res = null; c.owns = c.ownsHold = false; }
+let activeCars = 0;
+const laneMap = new Map();
+function stepTraffic(dt) {
+  activeCars = Math.min(carData.length, Math.round(carData.length * (0.45 + 0.55 * env.day)));
+  for (let n = activeCars; n < carData.length; n++) if (carData[n].res != null || carData[n].hold != null) release(carData[n]);
+  laneMap.clear();
+  for (let n = 0; n < activeCars; n++) { const c = carData[n], k = laneKey(c.ax, c.d, c.L); let a = laneMap.get(k); if (!a) laneMap.set(k, (a = [])); a.push(c); }
+  for (const a of laneMap.values()) a.sort((p, q) => p.p * p.d - q.p * q.d);
+  const slow = 1 - 0.15 * env.rain - 0.4 * env.snowFall;
+  for (const a of laneMap.values()) for (let i = 0; i < a.length; i++) {
+    const c = a[i], ahead = a[i + 1], gap = ahead ? (ahead.p - c.p) * c.d : 1e9;
+    let vt = c.vmax * slow * clamp01((gap - 1.1) / 2.2);
+    const dist = (c.nj - c.p) * c.d;
+    if (c.res == null && dist < 2.2) {
+      if (!c.next) c.next = chooseExit(c);
+      if (roomIn(laneMap, c.next) && enterJ(c, c.next)) { c.res = c.next.key; c.owns = true; c.wait = 0; }
+      else if ((c.wait += dt) > 6) { c.res = c.next.key; c.owns = false; c.wait = 0; }   // waited long enough: edge through (never a lasting jam)
+      else vt = Math.min(vt, c.vmax * clamp01((dist - 0.9) / 1.6));
+    }
+    c.v += (vt - c.v) * Math.min(1, dt * 3); c.p += c.v * c.d * dt;
+    if ((c.nj - c.p) * c.d <= 0) {                                // through the middle of the junction: take the exit
+      const nx = c.next || chooseExit(c), over = (c.p - c.nj) * c.d;
+      if (c.hold != null && c.ownsHold) leaveJ(c.hold);
+      c.ax = nx.ax; c.d = nx.d; c.L = nx.L; c.p = nx.from + nx.d * over; c.relAt = nx.from; c.nj = nx.from + nx.d * JN;
+      c.hold = c.res; c.ownsHold = c.owns; c.res = null; c.owns = false; c.next = null; c.wait = 0;
+    }
+    if (c.hold != null && (c.p - c.relAt) * c.d > 1.0) { if (c.ownsHold) leaveJ(c.hold); c.hold = null; c.ownsHold = false; }
+    carXZ(c); const k = Math.min(1, dt * 9); c.x += (c.lx - c.x) * k; c.z += (c.lz - c.z) * k;
+  }
+}
+
+// ---------- The sky: time of day, season and weather, all by themselves ----------
+// Day and night follow the visitor's own clock (their time zone), the season follows the date, and the weather changes
+// now and then. Pressing the sky pill moves it on (the next time of day and the next weather) with a slow fade; after
+// five minutes it drifts back to the visitor's own time.
+const sky = { time: 'Auto', season: 'Auto', weather: 'Auto' };
+const TIMES = ['Day', 'Dusk', 'Night'], WEATHERS = ['Clear', 'Rain', 'Snow', 'Fog'];
+let skyBack = null;
+const env = { day: 0, dusk: 0, rain: 0, snowFall: 0, fog: 0, cover: 0, season: 'Winter', weather: 'Clear', when: 'tonight' };
+let autoWeather = null;
+function localNow() {
+  const now = new Date(), jan = new Date(now.getFullYear(), 0, 1).getTimezoneOffset(), jul = new Date(now.getFullYear(), 6, 1).getTimezoneOffset();
+  const dst = (Math.max(jan, jul) - now.getTimezoneOffset()) / 60;   // 1 in summer time, where the visitor has it
+  return { h: now.getHours() + now.getMinutes() / 60, month: now.getMonth() + 1, doy: now.getMonth() * 30.4 + now.getDate(), dst };
+}
+const seasonOf = (m) => (m === 12 || m <= 2 ? 'Winter' : m <= 5 ? 'Spring' : m <= 8 ? 'Summer' : 'Autumn');
+function pickAutoWeather(season) {
+  const odds = { Winter: [['Clear', 0.4], ['Rain', 0.25], ['Snow', 0.2], ['Fog', 0.15]], Spring: [['Clear', 0.6], ['Rain', 0.3], ['Fog', 0.1]],
+    Summer: [['Clear', 0.78], ['Rain', 0.18], ['Fog', 0.04]], Autumn: [['Clear', 0.45], ['Rain', 0.35], ['Fog', 0.2]] }[season];
+  let roll = Math.random(); for (const [w, p] of odds) { if ((roll -= p) <= 0) return w; } return 'Clear';
+}
+const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+function skyTargets() {
+  const t = localNow(), season = sky.season === 'Auto' ? seasonOf(t.month) : sky.season;
+  if (!autoWeather || autoWeather.season !== season) autoWeather = { w: pickAutoWeather(season), season };
+  const weather = sky.weather === 'Auto' ? autoWeather.w : sky.weather;
+  let day, dusk;
+  if (sky.time === 'Auto') {
+    // daylight as in the UK: about 7.8 hours at midwinter, 16.6 at midsummer; noon is 13:00 in summer time
+    const len = 12.2 + 4.4 * Math.cos(2 * Math.PI * (t.doy - 172) / 365), noon = 12.1 + t.dst, up = noon - len / 2, down = noon + len / 2;
+    day = sstep(up - 0.4, up + 0.8, t.h) * (1 - sstep(down - 0.8, down + 0.4, t.h));
+    dusk = Math.max(0, 1 - Math.abs(t.h - up) / 1.1, 1 - Math.abs(t.h - down) / 1.1);
+    env.when = day > 0.5 ? (t.h < 12 ? 'this morning' : t.h < 17 ? 'this afternoon' : 'this evening') : (t.h < 5 || t.h >= 19 ? 'tonight' : t.h < 12 ? 'this morning' : 'this evening');
+  } else {
+    day = { Day: 1, Dusk: 0.4, Night: 0 }[sky.time]; dusk = sky.time === 'Dusk' ? 1 : 0;
+    env.when = { Day: 'by day', Dusk: 'at dusk', Night: 'tonight' }[sky.time];
+  }
+  return { day, dusk, season, weather, rain: weather === 'Rain' ? 1 : 0, snowFall: weather === 'Snow' ? 1 : 0, fog: weather === 'Fog' ? 1 : weather === 'Rain' ? 0.3 : weather === 'Snow' ? 0.25 : 0 };
+}
+let tgt = skyTargets();
+Object.assign(env, { day: tgt.day, dusk: tgt.dusk, rain: tgt.rain, snowFall: tgt.snowFall, fog: tgt.fog, cover: tgt.snowFall, season: tgt.season, weather: tgt.weather });
+setInterval(() => { if (!document.hidden) { tgt = skyTargets(); env.season = tgt.season; env.weather = tgt.weather; renderSky(); } }, 30000);
+if (!still) setInterval(() => { if (!document.hidden && sky.weather === 'Auto') { autoWeather = { w: pickAutoWeather(tgt.season), season: tgt.season }; tgt = skyTargets(); env.weather = tgt.weather; renderSky(); } }, 240000);
+
+const mix = (a, b, k) => a.clone().lerp(b, k), C = (h) => new THREE.Color(h);
+const SKYC = { night: C(0x05080a), day: C(0x8fa9bd), dusk: C(0x6a4252), grey: C(0x58626a), greyN: C(0x0b0f12) };
+const lightC = { moon: C(0x9db8ff), sun: C(0xfff0d8), low: C(0xff9a62) }, hemiC = { n: C(0x5a78a8), d: C(0xc8dcff), gn: C(0x0a0f0c), gd: C(0x3a4436) };
+const roofC = { n: C(0x18212c), d: C(0x7d8794), snow: C(0xdfe6ee) }, facC = { n: C(0x1a212c), d: C(0xffffff) }, skyCol = new THREE.Color(), tmpC = new THREE.Color();
+const GROUND_COL = { road: '#2a3631', lane: '#151c19', water: '#123c6a', bridge: '#3a4842', park: '#143a22', edge: '#0d1311', block: '#0e1411', site: '#121a16' };
+const PARK = { Spring: '#1d4d2b', Summer: '#173f24', Autumn: '#3a3419', Winter: '#1a2a20' };
+const GROUND_DAY = { road: '#454d4a', lane: '#69716c', water: '#3d6f9c', bridge: '#7d8580', park: '', edge: '#7a837d', block: '#7d8680', site: '#6c756f' };
+const PARK_DAY = { Spring: '#5f9a4f', Summer: '#4f8a42', Autumn: '#8f7a3a', Winter: '#6d7a64' };
+const hexMix = (a, b, k) => '#' + C(a).lerp(C(b), k).getHexString();
+function paintGround() {
+  const gp = groundPaint; if (!gp) return;
+  const snow = Math.round(env.cover * 4) / 4, lit = Math.round(env.day * 4) / 4, key = env.season + snow + ':' + lit; if (gp.key === key) return; gp.key = key;
+  const col = { ...GROUND_COL, park: PARK[env.season] };
+  for (const t in col) col[t] = hexMix(col[t], t === 'park' ? PARK_DAY[env.season] : GROUND_DAY[t], lit);
+  for (const t of ['park', 'edge', 'block', 'site', 'lane']) col[t] = hexMix(col[t], hexMix('#b9c3cb', '#eef2f5', lit), snow * (t === 'lane' ? 0.6 : 0.9));
+  col.road = hexMix(col.road, '#56605c', snow * 0.5);
+  const g = gp.cv.getContext('2d');
+  for (let i = 0; i < gp.N; i++) for (let j = 0; j < gp.N; j++) { g.fillStyle = col[gp.type[i][j]]; g.fillRect(i * gp.px, j * gp.px, gp.px, gp.px); }
+  g.strokeStyle = 'rgba(255,214,140,.22)'; g.lineWidth = 1; g.setLineDash([4, 6]);
+  for (let k = -G; k <= G; k += 6) { const p = (k + G) * gp.px + gp.px / 2; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, gp.cv.height); g.moveTo(0, p); g.lineTo(gp.cv.width, p); g.stroke(); }
+  const go = gp.cvo.getContext('2d'); go.fillStyle = col.block; go.fillRect(0, 0, gp.cvo.width, gp.cvo.height);
+  for (let n = 0; n < gp.otype.length; n += 3) { const t = gp.otype[n + 2]; if (t === 'block') continue; go.fillStyle = col[t]; go.fillRect(gp.otype[n] * gp.po, gp.otype[n + 1] * gp.po, gp.po, gp.po); }
+  gp.gt.needsUpdate = true; gp.gto.needsUpdate = true;
+}
+const LEAVES = { Spring: ['#6cbf5a', '#7fcf62', '#f2a7c3'], Summer: ['#2f7d3a', '#3a8f45', '#276b33'], Autumn: ['#d9822b', '#c4472b', '#e3b23c', '#8a5a2b'], Winter: ['#5a4a3c', '#4d4036'] };
+function paintTrees() {
+  if (!trees) return;
+  const snow = Math.round(env.cover * 4) / 4, key = env.season + snow; if (trees.key === key) return; trees.key = key;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), bare = env.season === 'Winter', pal = LEAVES[env.season];
+  trees.spots.forEach((t, n) => {
+    const s = t.s * (bare ? 0.6 : 1);
+    m.compose(new THREE.Vector3(t.x, bare ? 0.25 * t.s : 0, t.z), q, new THREE.Vector3(s, bare ? t.s * 0.75 : t.s, s)); trees.crowns.setMatrixAt(n, m);
+    tmpC.set(pal[Math.floor(t.k * pal.length)]).lerp(C(0xe8eef2), snow * 0.85); trees.crowns.setColorAt(n, tmpC);
+  });
+  trees.crowns.instanceMatrix.needsUpdate = true; trees.crowns.instanceColor.needsUpdate = true;
+}
+function paintSeason() { paintGround(); paintTrees(); }
+
+// Rain and snow: thousands of drops and flakes, moved entirely on the graphics card, in a box that follows the camera.
+function weatherMesh(kind, n) {
+  const pos = new Float32Array(n * 3 * (kind === 'rain' ? 2 : 1)), end = new Float32Array(pos.length / 3);
+  for (let i = 0; i < n; i++) { const x = Math.random(), y = Math.random(), z = Math.random();
+    if (kind === 'rain') { pos.set([x, y, z, x, y, z], i * 6); end[i * 2 + 1] = 1; } else pos.set([x, y, z], i * 3); }
+  const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)).setAttribute('aEnd', new THREE.BufferAttribute(end, 1));
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false,
+    uniforms: { uC: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(190, 46, 190) }, uFall: { value: 0 }, uT: { value: 0 }, uLen: { value: 1.4 }, uSize: { value: 3 }, uOp: { value: 0 }, uCol: { value: new THREE.Color(0xffffff) } },
+    vertexShader: `attribute float aEnd; uniform vec3 uC, uBox; uniform float uFall, uT, uLen, uSize;
+      void main() {
+        vec3 p = position * uBox;
+        p.y = mod(p.y - uFall, uBox.y) - 2.0;
+        p.x = mod(p.x - uC.x + uBox.x * 0.5 + uFall * ${kind === 'rain' ? '0.12' : '0.25'}, uBox.x) + uC.x - uBox.x * 0.5;
+        p.z = mod(p.z - uC.z + uBox.z * 0.5, uBox.z) + uC.z - uBox.z * 0.5;
+        ${kind === 'rain' ? 'p += vec3(-0.12, 1.0, 0.0) * uLen * aEnd;' : 'p.x += sin(uT * 0.9 + position.z * 40.0) * 0.5; gl_PointSize = uSize * (0.6 + fract(position.x * 91.0) * 0.8);'}
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: `uniform vec3 uCol; uniform float uOp;
+      void main() { ${kind === 'rain' ? 'gl_FragColor = vec4(uCol, uOp);' : 'float a = smoothstep(0.5, 0.15, length(gl_PointCoord - 0.5)); gl_FragColor = vec4(uCol, a * uOp);'} }` });
+  const mesh = kind === 'rain' ? new THREE.LineSegments(geo, mat) : new THREE.Points(geo, mat);
+  mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 8; scene.add(mesh); return mesh;
+}
+const rainMesh = weatherMesh('rain', 5000), snowMesh = weatherMesh('snow', 4000);
+let rainFall = 0, snowFallY = 0;
+function applySky(dt) {
+  const k = still ? 1 : 1 - Math.exp(-dt * 0.8);
+  for (const f of ['day', 'dusk', 'rain', 'snowFall', 'fog']) env[f] += (tgt[f] - env[f]) * k;
+  env.cover += ((tgt.snowFall > 0.5 ? 1 : 0) - env.cover) * (still ? 1 : Math.min(1, dt / 25));
+  const { day, dusk } = env, over = Math.max(env.rain, env.fog, env.snowFall);
+  skyCol.copy(SKYC.night).lerp(SKYC.day, day).lerp(SKYC.dusk, dusk * 0.75).lerp(tmpC.copy(SKYC.greyN).lerp(SKYC.grey, day), over * 0.65);
+  renderer.setClearColor(skyCol, 1); scene.fog.color.copy(skyCol);
+  scene.fog.near = 120 - 30 * env.fog; scene.fog.far = 240 - 80 * env.fog;
+  hemi.intensity = 0.55 + 1.1 * day * (1 - over * 0.3); hemi.color.copy(hemiC.n).lerp(hemiC.d, day); hemi.groundColor.copy(hemiC.gn).lerp(hemiC.gd, day);
+  moon.color.copy(lightC.moon).lerp(lightC.sun, day).lerp(lightC.low, dusk * 0.8);
+  moon.intensity = (0.7 + 1.6 * day) * (1 - over * 0.45);
+  for (const m of sideMats) { m.emissiveIntensity = 0.85 * (1 - 0.85 * day); m.color.copy(facC.n).lerp(facC.d, day); }
+  roofMat.color.copy(roofC.n).lerp(roofC.d, day).lerp(roofC.snow, env.cover * (0.35 + 0.5 * day));
+  if (groundPaint) { const e = (0.6 - 0.46 * day) * (1 - 0.45 * env.cover); groundPaint.ground.material.emissiveIntensity = e; groundPaint.groundO.material.emissiveIntensity = e * 0.75; }
+  bloom.strength = 0.7 - 0.5 * day; bloom.threshold = 0.32 + 0.45 * day;
+  paintSeason();
+  // rain and snow keep the same size and speed on screen at any zoom
+  const z = cam.zoom, box = 190 / z;
+  for (const [m, op, fall] of [[rainMesh, env.rain * (0.22 + 0.12 * (1 - day)), 34], [snowMesh, env.snowFall * 0.9, 3.2]]) {
+    m.visible = op > 0.01; if (!m.visible) continue;
+    const u = m.material.uniforms; u.uOp.value = op; u.uC.value.copy(camT); u.uBox.value.set(box, 46 / z + 6, box);
+    if (!still) { if (m === rainMesh) rainFall += dt * fall / z; else snowFallY += dt * fall / z; }
+    u.uFall.value = m === rainMesh ? rainFall : snowFallY; u.uT.value += still ? 0 : dt; u.uLen.value = 1.4 / z;
+    u.uCol.value.set(m === rainMesh ? 0xa9c2dd : 0xf4f7fa); u.uSize.value = 3 * renderer.getPixelRatio();
+  }
+}
+function renderSky() {
+  const now = tgt.day > 0.5 ? 'Day' : tgt.dusk > 0.5 ? 'Dusk' : 'Night', icon = { Day: '☀', Dusk: '◐', Night: '☾' }[now];
+  $('skyBtn').textContent = `${icon} ${now} · ${env.season} · ${env.weather}`;
+  $('skyBtn').setAttribute('aria-label', `The sky: ${now}, ${env.season}, ${env.weather}. Press to change it.`);
+  const w = env.weather === 'Rain' ? ', in the rain' : env.weather === 'Snow' ? ', in the snow' : env.weather === 'Fog' ? ', in the fog' : '';
+  $('heroWhen').textContent = env.when + w;
+}
+$('skyBtn').addEventListener('click', () => {
+  const nowT = tgt.day > 0.5 ? 'Day' : tgt.dusk > 0.5 ? 'Dusk' : 'Night';
+  sky.time = TIMES[(TIMES.indexOf(nowT) + 1) % 3]; sky.weather = WEATHERS[(WEATHERS.indexOf(env.weather) + 1) % 4];
+  tgt = skyTargets(); env.season = tgt.season; env.weather = tgt.weather; renderSky();
+  clearTimeout(skyBack); skyBack = setTimeout(() => { sky.time = sky.weather = 'Auto'; tgt = skyTargets(); env.weather = tgt.weather; renderSky(); }, 300000);
+});
+
+// ---------- Interaction: scrolling flies to each section's area; click anything there and the camera follows it ----------
+// A view overrides the scroll tour until you press Back to the Tour, press Escape, or scroll to the next section.
+let view = null;
+function startView(v) {
+  view = { ...v, t0: performance.now(), from: { t: camT.clone(), zoom: cur.zoom, az: cur.az }, az: v.az ?? cur.az };
+  $('viewName').innerHTML = v.label || v.name; $('viewRow').hidden = false; $('tapHint').hidden = true;
+}
+function endView() { if (!view) return; view = null; $('viewRow').hidden = true; $('viewLbl').style.display = 'none'; }
+$('viewStop').addEventListener('click', endView);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') endView(); });
+
+// What's under a click: the nearest thing on screen (cars, grounds, masts, the tower, homes), else a building, else the ground.
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function onScreen(p) { v3.copy(p).project(cam); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight, v3.z]; }
+function pickAt(cx, cy) {
+  const ppu = innerHeight * cam.zoom / viewH; let best = null;
+  const test = (p, r, make) => { const [sx, sy, sz] = onScreen(p); if (sz > 1) return; const d = Math.hypot(sx - cx, sy - cy) / r; if (d < 1 && (!best || d < best.d)) best = { d, make }; };
+  for (let n = 0; n < activeCars; n++) { const c = carData[n]; test(tmpV.set(c.x, 0.15, c.z), Math.max(18, ppu * 0.9), () => ({ name: 'A Car', t: () => tmpF.set(c.x, 0.2, c.z), zoom: 4, live: true })); }
+  matches.forEach((m, i) => test(m.pos.clone().setY(1), Math.max(34, ppu * 7), () => ({ name: i === 0 ? 'The Ground' : 'A Ground', t: () => m.pos.clone().setY(1), zoom: 3.2,
+    info: () => m.live ? `${esc(m.home.split(' ')[0])} <i>${m.hs}–${m.as}</i> ${esc(m.away.split(' ')[0])}` : `Kick-off <i>${m.kickoff}</i>` })));
+  for (const s of servers) test(s.pos.clone().setY(5), Math.max(28, ppu * 3), () => ({ name: s.host, t: () => s.pos.clone().setY(6), zoom: 2.6,
+    info: () => `<span class="dot" style="background:${s.state === 'down' ? '#FF4945' : s.state === 'moved' ? '#F5C542' : '#52CD86'}"></span>${s.host} <i>${s.ping} ms</i>` }));
+  if (billboard) test(billboard.clone().setY(8), Math.max(30, ppu * 3.5), () => ({ name: 'The Screen Tower', t: () => billboard.clone().setY(9), zoom: 2.8 }));
+  if (hub) test(hub, Math.max(24, ppu * 1.6), () => ({ name: 'Your Home', t: () => hub.clone().setY(1), zoom: 2.6 }));
+  family.forEach((f) => test(f, Math.max(22, ppu * 1.4), () => ({ name: 'A Family Device', t: () => f.clone().setY(1), zoom: 2.8 })));
+  if (best) return best.make();
+  ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam);
+  const hit = ray.intersectObjects([...buildingMeshes, ...groundMeshes], false)[0]; if (!hit) return null;
+  if (hit.object.isInstancedMesh) { const b = hit.object.userData.list[hit.instanceId], floors = Math.max(1, Math.round(b.h * 3));
+    return { name: `A Building · ${floors} ${floors === 1 ? 'Floor' : 'Floors'}`, t: () => new THREE.Vector3(b.x, b.h * 0.5, b.z), zoom: Math.max(2.2, 4 - b.h * 0.12) }; }
+  const p = hit.point, ty = cellType(p.x, p.z);
+  const name = { water: 'The Water', bridge: 'A Bridge', park: 'A Park', road: 'A Main Road', lane: 'A Side Street' }[ty] || 'This Corner of the City';
+  return { name, t: () => new THREE.Vector3(p.x, 0, p.z), zoom: 2.6 };
+}
+const tmpV = new THREE.Vector3(), tmpF = new THREE.Vector3();
+document.addEventListener('click', (e) => {
+  // (a button that redrew itself on this click is no longer in the page: that was a control, not the city)
+  if (e.button !== 0 || !e.target.isConnected || e.target.closest('a,button,input,select,summary,details,label,.copy,.card,nav,#dock,#cityMenu,footer')) return;
+  const v = pickAt(e.clientX, e.clientY); if (v) startView(v);
+});
+
 // ---------- Animate ----------
 const clock = new THREE.Clock(), mm = new THREE.Matrix4(), pos = new THREE.Vector3(), qq = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), red = new THREE.Color(0xff4945), green = new THREE.Color(0x52cd86), amber = new THREE.Color(0xf5c542);
 let famVis = 0, streamVis = 1;
 function frame() {
   if (document.hidden) return;
   const dt = Math.min(clock.getDelta(), 0.05), t = still ? 0 : clock.elapsedTime;
-  aimCamera(dt);
-  if (!still && cars) {
-    const lim = G * S;
-    carData.forEach((c, n) => { c.p += c.v * dt; if (c.p > lim) c.p = -lim; if (c.p < -lim) c.p = lim;
-      pos.set(c.alongX ? c.p : c.lane, 0.15, c.alongX ? c.lane : c.p); qq.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, c.alongX ? 0 : Math.PI / 2);
-      mm.compose(pos, qq, one); cars.setMatrixAt(n, mm); });
+  aimCamera(dt); applySky(dt);
+  if (cars) {
+    if (!still) stepTraffic(dt); else activeCars = carData.length;
+    cars.count = activeCars;
+    for (let n = 0; n < activeCars; n++) { const c = carData[n]; mm.makeTranslation(c.x, 0.15, c.z); cars.setMatrixAt(n, mm); }
     cars.instanceMatrix.needsUpdate = true;
   }
   if (cars) {
     const k = still ? 1 : 1 - Math.exp(-dt * 1.5); bandCur.forEach((c, i) => c.lerp(bandTo[i], k));
     bandAng += (bandAngle - bandAng) * k * 0.5; const lim = G * S, dx = Math.cos(bandAng), dz = Math.sin(bandAng);
-    carData.forEach((c, n) => { const x = c.alongX ? c.p : c.lane, z = c.alongX ? c.lane : c.p;
+    const bright = 1.8 - 0.8 * env.day;
+    for (let n = 0; n < activeCars; n++) { const c = carData[n], x = c.x, z = c.z;
       const u = Math.min(1, Math.max(0, ((x * dx + z * dz) / lim + 1) / 2)) * 2, i = Math.min(1, Math.floor(u));
-      carCol.copy(bandCur[i]).lerp(bandCur[i + 1], u - i).multiplyScalar(1.8); cars.setColorAt(n, carCol); });
+      carCol.copy(bandCur[i]).lerp(bandCur[i + 1], u - i).multiplyScalar(bright); cars.setColorAt(n, carCol); }
     cars.instanceColor.needsUpdate = true;
   }
   // Streams fade out for Privacy (nothing is watched over), family arcs show only for Family and devices.
@@ -1007,8 +1317,9 @@ resize();
 let saved = null; try { saved = localStorage.getItem('amaviro-city'); } catch {}
 currentCity = CITIES.find((c) => c.id === saved) || CITIES[0];
 buildCity(currentCity);
-pickSection(); aimCamera(0, true);
+pickSection(); aimCamera(0, true); renderSky();
 renderer.setAnimationLoop(frame);
+new IntersectionObserver(([e]) => $('dock').classList.toggle('away', e.isIntersecting)).observe(document.querySelector('footer'));
 }
 </script>
 </body>
