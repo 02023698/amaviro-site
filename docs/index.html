@@ -418,7 +418,7 @@ const roofMat = new THREE.MeshStandardMaterial({ color: 0x18212c, roughness: 0.9
 const sideMats = [1, 2, 5].map((rows, i) => { const t = windowTexture(11 + i, rows), d = windowTexture(11 + i, rows, true);
   return new THREE.MeshStandardMaterial({ color: 0x1a212c, map: d, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.85 }); });
 const boxGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-const glow = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, blending: o < 1 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: o >= 1 });
+const glow = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, blending: o < 1 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: o >= 1, fog: false });   // lights (cars, streams, rings) shine through fog
 
 
 // ---------- Real grounds, in low-poly: striped pitch, stands in the club's colours, roofs, floodlights, masts and arches ----------
@@ -456,9 +456,9 @@ function buildStadium(grp, sp) {
   const PX = 3.1, PZ = 2.05, c1 = sp.seats[0], c2 = sp.seats[1], tall = sp.tall || 1;
   const facade = sp.facade === 'brick' ? brickMat : sp.facade === 'silver' ? silverMat : concrete;
   const tierH = (i) => (0.35 + i * 0.5) * tall;
-  const pitchMat = new THREE.MeshBasicMaterial({ map: pitchTex }); pitchMat.userData.own = true;
+  const pitchMat = new THREE.MeshBasicMaterial({ map: pitchTex, fog: false }); pitchMat.userData.own = true;
   const pitch = add(new THREE.PlaneGeometry(PX * 2, PZ * 2), pitchMat, 0, 0.1, 0); pitch.rotation.x = -Math.PI / 2;
-  const ledMat = new THREE.MeshBasicMaterial({ color: 0xfff6e0 }); ledMat.userData.own = true;
+  const ledMat = new THREE.MeshBasicMaterial({ color: 0xfff6e0, fog: false }); ledMat.userData.own = true;
   const leds = add(new THREE.BoxGeometry(1, 1, 1), ledMat, 0, -10, 0); leds.visible = false;
   let top = 0, OX, OZ;
   if (sp.kind === 'bowl') {
@@ -677,7 +677,7 @@ function buildCity(cfg) {
     const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.55, 9, 6), new THREE.MeshStandardMaterial({ color: 0x3a4652, flatShading: true })); mast.position.y = 4.5; grp.add(mast);
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 6), new THREE.MeshStandardMaterial({ color: 0x1b2420, flatShading: true })); pad.position.y = 0.2; grp.add(pad);
     // the beacon is the Amaviro letter globe: small As on a turning sphere, in the server's health colour, breathing
-    s.beacon = new THREE.Points(letterGlobeGeo(), new THREE.PointsMaterial({ map: letterA(), color: 0x52cd86, size: 8, sizeAttenuation: false, transparent: true,
+    s.beacon = new THREE.Points(letterGlobeGeo(), new THREE.PointsMaterial({ map: letterA(), color: 0x52cd86, size: 8, sizeAttenuation: false, transparent: true, fog: false,
       depthWrite: false, toneMapped: false })); s.beacon.position.y = 10.6; s.beacon.rotation.x = 0.35; grp.add(s.beacon);
     s.ring = new THREE.Mesh(new THREE.RingGeometry(2.6, 2.85, 32), glow(0x52cd86, 0.5)); s.ring.rotation.x = -Math.PI / 2; s.ring.position.y = 0.45; grp.add(s.ring);
         s.pos = new THREE.Vector3(x * S, 9.4, z * S); addLabel({ pos: s.pos, section: 'fixit', lift: 4.6, html: () => `<span class="dot" style="background:${s.state === 'down' ? '#FF4945' : s.state === 'moved' ? '#F5C542' : '#52CD86'}"></span>${s.host} <i>${s.state === 'down' ? 'not answering' : s.state === 'moved' ? 'streams moved' : s.ping + ' ms'}</i>` }); return s;
@@ -1092,7 +1092,7 @@ setInterval(() => { if (!document.hidden) { tgt = skyTargets(); env.season = tgt
 if (!still) setInterval(() => { if (!document.hidden && sky.weather === 'Auto') { autoWeather = { w: pickAutoWeather(tgt.season), season: tgt.season }; tgt = skyTargets(); env.weather = tgt.weather; renderSky(); } }, 240000);
 
 const mix = (a, b, k) => a.clone().lerp(b, k), C = (h) => new THREE.Color(h);
-const SKYC = { night: C(0x05080a), day: C(0x8fa9bd), dusk: C(0x6a4252), grey: C(0x58626a), greyN: C(0x0b0f12) };
+const SKYC = { night: C(0x05080a), day: C(0x8fa9bd), dusk: C(0x6a4252), grey: C(0x58626a), greyN: C(0x27313a) };
 const lightC = { moon: C(0x9db8ff), sun: C(0xfff0d8), low: C(0xff9a62) }, hemiC = { n: C(0x5a78a8), d: C(0xc8dcff), gn: C(0x0a0f0c), gd: C(0x3a4436) };
 const roofC = { n: C(0x18212c), d: C(0x7d8794), snow: C(0xdfe6ee) }, facC = { n: C(0x1a212c), d: C(0xffffff) }, skyCol = new THREE.Color(), tmpC = new THREE.Color();
 const GROUND_COL = { road: '#2a3631', lane: '#151c19', water: '#123c6a', bridge: '#3a4842', park: '#143a22', edge: '#0d1311', block: '#0e1411', site: '#121a16' };
@@ -1160,10 +1160,10 @@ function applySky(dt) {
   const { day, dusk } = env, over = Math.max(env.rain, env.fog, env.snowFall);
   skyCol.copy(SKYC.night).lerp(SKYC.day, day).lerp(SKYC.dusk, dusk * 0.75).lerp(tmpC.copy(SKYC.greyN).lerp(SKYC.grey, day), over * 0.65);
   renderer.setClearColor(skyCol, 1); scene.fog.color.copy(skyCol);
-  scene.fog.near = 120 - 30 * env.fog; scene.fog.far = 240 - 80 * env.fog;
+  scene.fog.near = 120 - 18 * env.fog; scene.fog.far = 240 - 55 * env.fog;
   hemi.intensity = 0.55 + 1.1 * day * (1 - over * 0.3); hemi.color.copy(hemiC.n).lerp(hemiC.d, day); hemi.groundColor.copy(hemiC.gn).lerp(hemiC.gd, day);
   moon.color.copy(lightC.moon).lerp(lightC.sun, day).lerp(lightC.low, dusk * 0.8);
-  moon.intensity = (0.7 + 1.6 * day) * (1 - over * 0.45);
+  moon.intensity = (0.7 + 1.6 * day) * (1 - over * 0.45 * day);
   for (const m of sideMats) { m.emissiveIntensity = 0.85 * (1 - 0.85 * day); m.color.copy(facC.n).lerp(facC.d, day); }
   roofMat.color.copy(roofC.n).lerp(roofC.d, day).lerp(roofC.snow, env.cover * (0.35 + 0.5 * day));
   if (groundPaint) { const e = (0.6 - 0.46 * day) * (1 - 0.45 * env.cover); groundPaint.ground.material.emissiveIntensity = e; groundPaint.groundO.material.emissiveIntensity = e * 0.75; }
