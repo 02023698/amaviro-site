@@ -502,6 +502,21 @@ function isWater(cfg, x, z) {
 
 
 // ---------- Build a city ----------
+// The letter globe's parts, made once: 64 points on a sphere (as in the logo) and a white "A" to draw at each.
+let _globeGeo = null, _letterA = null;
+function letterGlobeGeo() {
+  if (_globeGeo) return _globeGeo;
+  const N = 64, R = 1.9, a = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), t = i * 2.39996; a.set([Math.cos(t) * r * R, y * R, Math.sin(t) * r * R], i * 3); }
+  return (_globeGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(a, 3)));
+}
+function letterA() {
+  if (_letterA) return _letterA;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const paint = () => { g.clearRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.font = "600 54px 'Geist Mono', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('A', 32, 35); _letterA.needsUpdate = true; };
+  _letterA = new THREE.CanvasTexture(c); paint(); document.fonts && document.fonts.ready.then(paint);
+  return _letterA;
+}
 function buildCity(cfg) {
   if (world) { scene.remove(world); world.traverse((o) => { if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose(); if (o.material && o.userData.own) o.material.dispose(); }); }
   for (const l of labels) l.el.remove();
@@ -599,11 +614,11 @@ function buildCity(cfg) {
     const grp = new THREE.Group(); grp.position.set(x * S, 0, z * S); world.add(grp);
     const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.55, 9, 6), new THREE.MeshStandardMaterial({ color: 0x3a4652, flatShading: true })); mast.position.y = 4.5; grp.add(mast);
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 6), new THREE.MeshStandardMaterial({ color: 0x1b2420, flatShading: true })); pad.position.y = 0.2; grp.add(pad);
-    s.beacon = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8), glow(0x52cd86)); s.beacon.position.y = 9.4; grp.add(s.beacon);
-    // a soft halo that swells out of the beacon and fades, over and over
-    s.pulse = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), glow(0x52cd86, 0.5)); s.pulse.material.depthWrite = false; s.pulse.position.y = 9.4; grp.add(s.pulse);
+    // the beacon is the Amaviro letter globe: small As on a turning sphere, in the server's health colour, breathing
+    s.beacon = new THREE.Points(letterGlobeGeo(), new THREE.PointsMaterial({ map: letterA(), color: 0x52cd86, size: 8, sizeAttenuation: false, transparent: true,
+      depthWrite: false, toneMapped: false })); s.beacon.position.y = 10.6; s.beacon.rotation.x = 0.35; grp.add(s.beacon);
     s.ring = new THREE.Mesh(new THREE.RingGeometry(2.6, 2.85, 32), glow(0x52cd86, 0.5)); s.ring.rotation.x = -Math.PI / 2; s.ring.position.y = 0.45; grp.add(s.ring);
-        s.pos = new THREE.Vector3(x * S, 9.4, z * S); addLabel({ pos: s.pos, section: 'fixit', html: () => `<span class="dot" style="background:${s.state === 'down' ? '#FF4945' : s.state === 'moved' ? '#F5C542' : '#52CD86'}"></span>${s.host} <i>${s.state === 'down' ? 'not answering' : s.state === 'moved' ? 'streams moved' : s.ping + ' ms'}</i>` }); return s;
+        s.pos = new THREE.Vector3(x * S, 9.4, z * S); addLabel({ pos: s.pos, section: 'fixit', lift: 4.6, html: () => `<span class="dot" style="background:${s.state === 'down' ? '#FF4945' : s.state === 'moved' ? '#F5C542' : '#52CD86'}"></span>${s.host} <i>${s.state === 'down' ? 'not answering' : s.state === 'moved' ? 'streams moved' : s.ping + ' ms'}</i>` }); return s;
   });
 
 
@@ -735,7 +750,7 @@ const mid = (a, b) => a.clone().lerp(b, 0.5);
 const SHOTS = {
   hero: () => ({ t: new THREE.Vector3(0, 0, 0), zoom: 1.05, az: BASE_AZ, drift: true }),
   sports: () => ({ t: matches[0] ? matches[0].pos.clone().setY(1) : new THREE.Vector3(), zoom: 3.4, az: BASE_AZ - 0.35 }),
-  fixit: () => { const a = servers[2] || servers[0], b = servers[1] || a; if (!a) return SHOTS.hero(); const d = a.pos.distanceTo(b.pos); return { t: mid(a.pos, b.pos).setY(4), zoom: Math.min(2.2, Math.max(0.9, 38 / (d + 12))), az: BASE_AZ + 0.3 }; },
+  fixit: () => { const a = servers[2] || servers[0], b = servers[1] || a; if (!a) return SHOTS.hero(); const d = a.pos.distanceTo(b.pos); return { t: mid(a.pos, b.pos).setY(11), zoom: Math.min(2.2, Math.max(0.9, 36 / (d + 12))), az: BASE_AZ + 0.3 }; },
   watch: () => ({ t: billboard ? billboard.clone().setY(9) : new THREE.Vector3(), zoom: 3, az: BASE_AZ }),
   family: () => ({ t: hub ? hub.clone().setY(1) : new THREE.Vector3(), zoom: 2.5, az: BASE_AZ - 0.55 }),
   widgets: () => { const a = servers[0] ? servers[0].pos : (hub || new THREE.Vector3()), zoom = 1.5; return { t: a.clone().setY(12 + 4.5 * widgetScale(zoom)), zoom, az: BASE_AZ + 0.15 }; },
@@ -913,10 +928,12 @@ function frame() {
   world.traverse((o) => { if (o.userData.fam && o.material) { o.visible = famVis > 0.02; if (o.material.transparent) o.material.opacity = 0.75 * famVis; } });
   if (famDots && famDots.visible) { let n = 0; for (const a of famArcs) for (let i = 0; i < 3; i++) { a.curve.getPoint((t * 0.25 + i / 3) % 1, pos); mm.makeTranslation(pos.x, pos.y, pos.z); famDots.setMatrixAt(n++, mm); } famDots.instanceMatrix.needsUpdate = true; }
   for (const s of servers) {
-    const c = s.state === 'down' ? red : s.state === 'moved' ? amber : green; s.beacon.material.color.copy(c); s.ring.material.color.copy(c);
-    s.beacon.scale.setScalar(s.state === 'down' ? 1 + Math.abs(Math.sin(t * 6)) * 0.45 : 1 + Math.sin(t * 3.2) * 0.25);
-    if (s.pulse) { const f = still ? 0.4 : ((t * (s.state === 'down' ? 1.3 : 0.7) + s.beacon.id * 0.37) % 1); s.pulse.material.color.copy(c);
-      s.pulse.scale.setScalar(1 + f * 3.2); s.pulse.material.opacity = 0.55 * (1 - f) * (1 - f); }
+    const c = s.state === 'down' ? red : s.state === 'moved' ? amber : green; s.beacon.material.color.copy(c).multiplyScalar(0.8); s.ring.material.color.copy(c);
+    // breathe (quicker when the server is down), turn slowly, and keep each letter about half a world unit across on screen
+    const beat = s.state === 'down' ? Math.abs(Math.sin(t * 5)) : 0.5 + 0.5 * Math.sin(t * 2.4 + s.beacon.id);
+    s.beacon.scale.setScalar(1 + beat * 0.22); if (!still) s.beacon.rotation.y += dt * 0.5;
+    s.beacon.material.opacity = 0.7 + beat * 0.3;
+    s.beacon.material.size = 0.44 * (1 + beat * 0.22) * renderer.getPixelRatio() * innerHeight * cam.zoom / viewH;
     s.ring.scale.setScalar(1 + Math.sin(t * 1.5) * 0.05);
   }
   for (const m of matches) {
