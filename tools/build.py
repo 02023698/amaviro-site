@@ -335,7 +335,7 @@ def main():
                '    <div style="display:flex;flex-wrap:wrap;gap:12px;padding-top:8px"><a class="btn btn-primary" href="/">Home</a>'
                '<a class="btn btn-outline" href="/support/">Support</a></div>\n  </section>\n\n  ')
     write("404.html", (sup[:a] + missing + sup[b:]).replace("<title>Amaviro — Support</title>", "<title>Not Found · Amaviro</title>")
-          .replace('class="on" aria-current="page" ', ""))
+          .replace('class="on" aria-current="page" ', "").replace('href="#beta"', 'href="/support/#beta"'))
     src_assets = os.path.join(ROOT, "static/assets")
     for here, _, files in os.walk(src_assets):
         for f in files:
