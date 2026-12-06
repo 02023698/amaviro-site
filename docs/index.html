@@ -581,9 +581,24 @@ function buildCity(cfg) {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(N * S, N * S), new THREE.MeshStandardMaterial({ map: gt, emissive: 0xffffff, emissiveMap: gt, emissiveIntensity: 0.6, roughness: 1 }));
   ground.material.userData.own = true; ground.userData.own = true;
   ground.rotation.x = -Math.PI / 2; world.add(ground);
-  // A soft table edge, like a game board.
-  const base = new THREE.Mesh(new THREE.BoxGeometry(N * S + 2, 3, N * S + 2), new THREE.MeshStandardMaterial({ color: 0x0a0f0d, roughness: 1 }));
-  base.position.y = -1.52; world.add(base);
+  // Outskirts: the city carries on past the board, quieter and lower, until the night fog takes it, so big and wide
+  // screens show more city instead of an edge. Same roads and water as the centre, drawn coarser, under the main ground.
+  const GO = G + 30, NO = GO * 2 + 1, po = 6, cvo = document.createElement('canvas'); cvo.width = cvo.height = NO * po;
+  const go = cvo.getContext('2d'); go.fillStyle = '#0b100e'; go.fillRect(0, 0, cvo.width, cvo.height);
+  const outer = [];
+  for (let i = 0; i < NO; i++) for (let j = 0; j < NO; j++) {
+    const x = i - GO, z = j - GO; if (Math.abs(x) <= G && Math.abs(z) <= G) continue;
+    const main = x % 6 === 0 || z % 6 === 0, minor = (x % 3 === 0 || z % 3 === 0), water = isWater(cfg, x, z);
+    const t = water ? (main && (x % 12 === 0 || z % 12 === 0) ? 'bridge' : 'water') : main ? 'road' : minor ? 'lane' : 'block';
+    go.fillStyle = col[t]; go.fillRect(i * po, j * po, po, po);
+    if (t !== 'block') continue;
+    const far = (Math.max(Math.abs(x), Math.abs(z)) - G) / 30;   // 0 at the board's edge, 1 at the outskirts' rim
+    if (r() > 0.8 * (1 - far * 0.85)) continue;
+    outer.push({ x: x * S, z: z * S, w: S * (0.5 + r() * 0.3), d: S * (0.5 + r() * 0.3), h: (0.5 + r() * 1.4) * (1 - far * 0.6) });
+  }
+  const gto = new THREE.CanvasTexture(cvo); gto.colorSpace = THREE.SRGBColorSpace;
+  const groundO = new THREE.Mesh(new THREE.PlaneGeometry(NO * S, NO * S), new THREE.MeshStandardMaterial({ map: gto, emissive: 0xffffff, emissiveMap: gto, emissiveIntensity: 0.45, roughness: 1 }));
+  groundO.material.userData.own = true; groundO.userData.own = true; groundO.rotation.x = -Math.PI / 2; groundO.position.y = -0.03; world.add(groundO);
   if (cfg.hill) { const h = new THREE.Mesh(new THREE.ConeGeometry(7, 5, 7), new THREE.MeshStandardMaterial({ color: 0x14201a, flatShading: true })); h.position.set(cfg.hill[0] * S, 0, cfg.hill[1] * S); h.geometry.translate(0, 2.5, 0); world.add(h); }
 
   // Buildings: three instanced meshes by height, so windows keep their size.
@@ -592,15 +607,15 @@ function buildCity(cfg) {
     const t = type[i][j]; if (t !== 'block' && t !== 'edge') continue;
     const x = i - G, z = j - G;
     if (cfg.hill && Math.hypot(x - cfg.hill[0], z - cfg.hill[1]) < 3.4) continue;
-    if (t === 'edge' && r() < 0.6) continue;
     const d = Math.hypot(x - cfg.core[0], z - cfg.core[1]);
     let h = 0.7 + r() * 1.6 + Math.pow(Math.max(0, 11 - d), 1.7) * 0.09 * cfg.tall * (0.4 + r());
-    if (t === 'edge') h *= 0.5;
+    if (t === 'edge') h *= 0.8;
     const k = h < 2.6 ? 0 : h < 7 ? 1 : 2, w = S * (0.55 + r() * 0.3), dd = S * (0.55 + r() * 0.3);
     lists[k].push({ x: x * S, z: z * S, w, d: dd, h });
     if (h > 3 && r() < 0.12) homes.push(new THREE.Vector3(x * S, h, z * S));
   }
   const allBuildings = lists.flat();
+  lists[0].push(...outer);
   lists.forEach((L, k) => {
     if (!L.length) return;
     const mesh = new THREE.InstancedMesh(boxGeo, [sideMats[k], sideMats[k], roofMat, roofMat, sideMats[k], sideMats[k]], L.length);
