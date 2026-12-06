@@ -1,1089 +1,982 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amaviro — Home</title>
+<title>Amaviro — Find the Match</title>
 <meta name="description" content="Find the match. Fix the stream. Keep watching. Amaviro is a TV player for iPhone, iPad, Mac, Apple TV and Android (TV, phones and tablets) that finds the channel showing your game and sorts out what goes wrong, on the TV service you already pay for.">
 <link rel="canonical" href="https://amaviro.app/">
-<meta name="theme-color" content="#080B08">
+<meta name="theme-color" content="#05080A">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="apple-touch-icon" href="/assets/logo-180.png">
+<link rel="modulepreload" href="/assets/three/three.module.min.js">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Amaviro">
-<meta property="og:title" content="Amaviro — Home">
+<meta property="og:title" content="Amaviro — Find the Match">
 <meta property="og:description" content="Find the match. Fix the stream. Keep watching. Amaviro is a TV player for iPhone, iPad, Mac, Apple TV and Android (TV, phones and tablets) that finds the channel showing your game and sorts out what goes wrong, on the TV service you already pay for.">
 <meta property="og:url" content="https://amaviro.app/">
 <meta property="og:image" content="https://amaviro.app/assets/logo-512.png">
 <meta name="twitter:card" content="summary">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
-<link rel="apple-touch-icon" href="/assets/logo-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=TASA+Orbiter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=TASA+Orbiter:wght@400;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#080B08}
-a{color:#EDEBE5}a:hover{color:#FFFFFF}
-.lbl{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#979D97}
-.card{background:#0E130F;border:1px solid transparent;border-radius:16px}
-@media (max-width:600px){.android-card{padding:24px !important;gap:24px !important}.android-card h2{font-size:32px !important}}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none}
-.btn-primary{background:#EDEBE5;color:#080B08}.btn-primary:hover{background:#FFFFFF;color:#080B08}
-.btn-outline{border:1px solid #2C322D;color:#EDEBE5}.btn-outline:hover{border-color:#979D97;color:#FFFFFF}
-.nav a{color:#979D97;text-decoration:none;font-size:15px}.nav a:hover{color:#EDEBE5}
-.dots{background-image:radial-gradient(rgba(8,11,8,.55) 1px,transparent 1.4px);background-size:6px 6px}
-@media (max-width:760px){.hero h1{font-size:44px !important}}
-/* Feature tour */
-.tour-tab{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;width:100%;padding:16px 18px;border:1px solid transparent;border-left:2px solid #2C322D;cursor:pointer;position:relative;color:#979D97}
-.tour-tab:hover{color:#EDEBE5}
-.tour-tab:focus-visible{outline:2px solid #EDEBE5;outline-offset:2px}
-.tour-tab.on{color:#EDEBE5;background:#0E130F;border-color:#2C322D;border-left-color:#EDEBE5}
-.tour-tab .tt{font-size:18px;font-weight:600}
-.tour-tab .td{font-size:14px;line-height:1.5;color:#979D97;display:none}
-.tour-tab.on .td{display:block}
-.tour-progress{position:absolute;left:-2px;top:0;width:2px;background:#52CD86;animation:tour-progress 7s linear both}
-@keyframes tour-progress{from{height:0}to{height:100%}}
-.tour-stage{min-height:600px}
-@media (max-width:900px){
-  .tour-tabs{flex-direction:row !important;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-  .tour-tab{flex:0 0 auto;width:auto;border-left:1px solid transparent;border-bottom:2px solid #2C322D;scroll-snap-align:start;padding:12px 16px}
-  .tour-tab.on{border-left-color:#2C322D;border-bottom-color:#EDEBE5}
-  .tour-tab .td{display:none !important}
-  .tour-progress{left:0;top:auto;bottom:-2px;height:2px;width:auto;animation-name:tour-progress-x}
-  .tour-stage{min-height:0}
-  .tour-caption{display:block !important}
+/* VOICE: calm and confident, a city at night where every match is one press away.
+   IDEA: the website is a slow flight over your own city: each feature is a place in it (the ground, the provider's masts, a screen tower, your home).
+   PICTURE: the low-poly isometric UK city behind everything; the camera moves to each feature's landmark as you scroll.
+   COLOUR and TYPE: Amaviro near-black #080B08, cream #EDEBE5, green #52CD86, live red #FF4945; TASA Orbiter, Geist Mono for numbers.
+   LAYOUT: copy in a left column over a soft shade, the 3D subject on the right; on phones the subject sits up top and the copy below it. */
+:root{--bg:#05080a;--ink:#EDEBE5;--mute:#A3A9A2;--line:rgba(237,235,229,.13);--card:rgba(9,13,11,.92);--g:#52CD86;--r:#FF4945;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(ellipse at 60% 30%,#0f1a22 0%,#05080a 70%) fixed;color:var(--ink);font:16px/1.55 'TASA Orbiter',system-ui,sans-serif;overflow-x:clip}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,8,10,.96) 0%,rgba(5,8,10,.9) 38%,rgba(5,8,10,.55) 50%,rgba(5,8,10,0) 66%)}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:20px;padding:14px max(4vw,16px);}
+nav::before{content:'';position:absolute;inset:0 0 -36px 0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,10,.9) 0%,rgba(5,8,10,.68) 55%,rgba(5,8,10,0) 100%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+nav a,nav button{text-shadow:0 1px 8px rgba(5,8,10,.9)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--ink);text-decoration:none}
+#logoGlobe{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(82,205,134,.45))}
+.orb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fe8b5,#1d5a37);box-shadow:0 0 18px rgba(82,205,134,.45)}
+.links{display:flex;gap:22px;font-size:14.5px}.links a{color:#B3B9B2;text-decoration:none}.links a:hover{color:var(--g)}
+.navr{margin-left:auto;display:flex;gap:10px;align-items:center;position:relative}
+a,button{transition:background .15s,border-color .15s,color .15s}
+button{font:inherit;color:var(--ink);cursor:pointer;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);min-height:44px;padding:10px 14px}
+button:hover{border-color:rgba(82,205,134,.55)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:14px;font-weight:600;text-decoration:none;border:0}
+.btn.g{background:var(--g);color:#06210F;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.55)}.btn.g:hover{background:#6ad99a}
+.btn.c{background:var(--ink);color:#080B08;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.btn.o{border:1px solid var(--line);color:#C7CCC6;background:rgba(9,13,11,.88)}
+#cityBtn{white-space:nowrap;border-radius:999px;font-size:14px;padding:8px 14px;min-height:40px;background:rgba(9,13,11,.35);border-color:rgba(237,235,229,.1);color:#C7CCC6}
+.navcta{min-height:40px;padding:8px 16px;font-size:14px;border-radius:999px;color:var(--g);background:rgba(82,205,134,.1);border:1px solid rgba(82,205,134,.35)}.navcta:hover{background:rgba(82,205,134,.2)}
+#cityMenu{position:absolute;top:52px;right:0;width:300px;padding:14px;border-radius:18px;background:rgba(9,13,11,.96);border:1px solid var(--line);display:none;flex-direction:column;gap:10px}
+#cityMenu.open{display:flex}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grid2 button{min-height:40px;padding:6px 10px;font-size:14px}
+button.on{background:rgba(82,205,134,.16);border-color:var(--g)}
+.hint{font-size:13px;color:var(--mute)}
+main{position:relative;z-index:2}
+section{min-height:100vh;display:flex;align-items:center;padding:110px max(5vw,16px) 60px}
+.copy{width:min(500px,100%);display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:14px;color:var(--g);font-weight:600}
+h1,h2,p,.hint,.eyebrow,.here{text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 18px rgba(5,8,10,.95)}
+h1{margin:0;font-size:clamp(42px,5.6vw,72px);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+h2{margin:0;font-size:clamp(32px,3.8vw,48px);line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+p{margin:0;color:#C7CCC6;font-size:17px}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;padding:18px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(9,13,11,.94);align-self:flex-start}
+.seg button{border:0;border-radius:999px;min-height:40px;padding:8px 18px;font-weight:600;color:var(--mute);background:transparent}
+.seg button.on{background:var(--ink);color:#080B08}
+.codes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.code b{display:block;font:500 28px 'Geist Mono',monospace;color:var(--g)}
+.code span{font-size:12.5px;color:var(--mute);display:block}
+.apk{display:inline-block;margin-top:6px;font-size:13px;color:var(--g)}
+.steps{margin:12px 0 0;padding-left:20px;font-size:14px;color:#C7CCC6;display:flex;flex-direction:column;gap:4px}
+.tag{font:500 12px 'Geist Mono',monospace;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mute);white-space:nowrap}
+.tag.live{background:var(--r);color:#fff}.tag.ok{background:rgba(82,205,134,.18);color:var(--g)}.tag.bad{background:rgba(255,73,69,.2);color:#ff8a87}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;margin:10px 0}
+.score .n{font:500 40px 'Geist Mono',monospace}.team{font-weight:600}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.row span:first-child{color:var(--mute)}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.list div{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(9,13,11,.92)}
+.list b{display:block;font-size:15px}.list span{font-size:13.5px;color:var(--mute)}
+.probs{display:flex;flex-direction:column;gap:8px}.probs button{text-align:left;font-weight:600}
+.find{background:rgba(82,205,134,.1);border:1px solid rgba(82,205,134,.35);border-radius:14px;padding:14px;margin-top:10px}
+.find small{color:var(--g);font-weight:600;font-size:12.5px}
+.plus{font:600 11px 'Geist Mono',monospace;color:#06210F !important;background:var(--g);padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:2px}
+.tvset{display:flex;flex-direction:column;gap:10px}.tvcode{font:600 30px 'Geist Mono',monospace;letter-spacing:.12em;padding:14px 16px;border-radius:14px;background:#000;border:1px solid var(--line);text-align:center}
+.zeros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.zeros b{display:block;font:500 54px 'Geist Mono',monospace;color:var(--g);line-height:1}
+.zeros span{font-size:14px;color:var(--mute)}
+.price{display:flex;align-items:baseline;gap:8px}.price b{font:500 46px 'Geist Mono',monospace}
+.ticks{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14.5px;color:#C7CCC6}
+.here{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.linkbtn{min-height:36px;padding:6px 12px;border-radius:999px;font-size:13.5px;color:var(--g);border-color:rgba(82,205,134,.4)}
+details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}
+summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::after{content:'+';color:var(--g)}details[open] summary::after{content:'−'}
+details p{padding-bottom:14px;font-size:15.5px}
+footer{position:relative;z-index:2;padding:30px max(5vw,16px) 40px;font-size:13px;color:#7c827c;background:rgba(5,8,10,.92);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+footer a{color:#A3A9A2}
+.lbl{position:fixed;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;font-size:13px;padding:5px 10px;border-radius:10px;background:rgba(6,10,8,.85);border:1px solid var(--line);display:none;gap:7px;align-items:center;will-change:transform}
+.lbl i{font-style:normal;font:500 12px 'Geist Mono',monospace}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+#rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:10px}
+#rail a{width:10px;height:10px;border-radius:50%;background:rgba(237,235,229,.25);display:block}
+#rail a.on{background:var(--g);box-shadow:0 0 10px var(--g)}
+@media (max-width:860px){
+  .wide{display:none}
+
+  .links{display:none}.yc{display:none}nav{gap:10px}#cityMenu{width:min(300px,calc(100vw - 32px))}
+  #shade{background:linear-gradient(180deg,rgba(5,8,10,0) 36%,rgba(5,8,10,.8) 52%,rgba(5,8,10,.95) 60%)}
+  section{align-items:flex-end;padding-top:55vh}
+  .copy{width:100%}#rail{display:none}
+  .list,.ticks{grid-template-columns:1fr}
 }
-@keyframes tour-progress-x{from{width:0}to{width:100%}}
-@keyframes t-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes t-pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-@keyframes t-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes t-pulse{0%,100%{opacity:1}50%{opacity:.3}}
-@keyframes t-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes t-focus{0%,18%{transform:translateY(0)}24%,43%{transform:translateY(100%)}49%,68%{transform:translateY(200%)}74%,93%{transform:translateY(100%)}100%{transform:translateY(0)}}
-@keyframes t-shimmer{from{background-position:0% 50%}to{background-position:100% 50%}}
-@keyframes t-spin{to{transform:rotate(360deg)}}
-@keyframes t-hide{to{opacity:0;visibility:hidden}}
-@keyframes t-show{from{opacity:0}to{opacity:1}}
-@keyframes t-sheet{from{transform:translateY(105%)}to{transform:none}}
-@keyframes t-flash{0%{opacity:0}15%{opacity:1}70%{opacity:1}100%{opacity:0}}
-@keyframes t-draw{from{stroke-dashoffset:var(--len,300)}to{stroke-dashoffset:0}}
-@keyframes t-ring{from{stroke-dashoffset:var(--len,100)}to{stroke-dashoffset:var(--to,0)}}
-@media (prefers-reduced-motion:reduce){.tour *{animation-duration:0s !important;animation-delay:0s !important;animation-iteration-count:1 !important}}
-.hdr{position:sticky;top:0;z-index:50;background:rgba(8,11,8,.8);-webkit-backdrop-filter:saturate(140%) blur(16px);backdrop-filter:saturate(140%) blur(16px);border-bottom:1px solid rgba(237,235,229,.09)}
-.hdr-in{box-sizing:border-box;max-width:1200px;min-height:64px;margin:0 auto;padding:10px clamp(16px,3vw,24px);display:flex;flex-wrap:wrap;align-items:center;column-gap:clamp(12px,3vw,32px);row-gap:4px}
-.brand{flex:none;display:flex;align-items:center;gap:10px;color:#EDEBE5;text-decoration:none}
-.brand-mark{display:block;width:32px;height:32px;border-radius:7px;outline:1px solid rgba(255,255,255,.14);outline-offset:-1px}
-.brand-word{font-size:19px;font-weight:700;letter-spacing:-.01em}
-.links{flex:1 1 auto;display:flex;justify-content:center;gap:2px;min-width:0}
-.links a{color:#EDEBE5;opacity:.8;text-decoration:none;font-size:15px;font-weight:500;line-height:1;padding:10px 14px;border-radius:999px;white-space:nowrap;transition:background .15s,opacity .15s}
-@media (hover:hover){.links a:hover{opacity:1;color:#FFFFFF;background:rgba(237,235,229,.08)}}
-.links a.on{opacity:1;background:rgba(237,235,229,.13)}
-.hdr .cta{flex:none;min-height:40px;padding:0 18px;border-radius:999px;font-size:15px;white-space:nowrap}
-@media (max-width:720px){.links{order:3;flex:1 0 100%;justify-content:flex-start;margin:0 -10px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.links::-webkit-scrollbar{display:none}.links a{padding:9px 12px;font-size:14px}.hdr .cta{margin-left:auto;min-height:36px;padding:0 14px;font-size:14px}}
-@media (max-width:340px){.brand-word{display:none}}
-.globe{position:relative;width:420px;max-width:100%;aspect-ratio:1/1;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.globe.drag{cursor:grabbing}
-.globe canvas{display:block;width:100%;height:100%}
-/* Phones: a lighter card, and the three tiles as full-width rows ("0  adverts") instead of three cramped columns. */
-@media (max-width:600px){.privacy-card{padding:24px !important;gap:24px !important}.privacy-card h2{font-size:32px !important}.privacy-tiles{grid-template-columns:1fr !important;gap:8px !important}.privacy-tiles>div{flex-direction:row !important;align-items:baseline;gap:14px !important;padding:14px 18px !important}}
-.tour-panel{display:contents}.tour-panel[hidden]{display:none}.tour-tab:not(.on) .tour-progress,.tour.manual .tour-progress{display:none}</style>
-<style>html{scroll-padding-top:84px}@media (max-width:720px){html{scroll-padding-top:112px}}</style>
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-<div style="font-family:'TASA Orbiter',system-ui,sans-serif;color:#EDEBE5;background:#080B08;min-height:100%;position:relative;overflow-x:clip">
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="shade"></div>
+<div id="labels"></div>
 
-  <!-- The band: the Sports tab's colours, dotted, fading into the page -->
-  <div class="dots" aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:760px;background-color:transparent;background-image:radial-gradient(rgba(8,11,8,.5) 1px,transparent 1.4px),linear-gradient(103deg,#52CD86 0%,#3E98FF 50%,#A26CE5 100%);background-size:6px 6px,100% 100%;-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.72) 40%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.72) 40%,transparent 100%);opacity:.9"></div>
-
-  <!-- Header -->
-  <header class="hdr">
-    <div class="hdr-in">
-      <a class="brand" href="/" aria-label="Amaviro home"><img class="brand-mark" src="/assets/logo-128.png" alt="" width="32" height="32"><span class="brand-word">Amaviro</span></a>
-      <nav class="links" aria-label="Main">
-        <a href="/features/">Features</a>
-        <a href="/plus/">Plus</a>
-        <a href="/support/">Support</a>
-        <a href="/support/#beta">Beta</a>
-      </nav>
-      <a class="btn btn-primary cta" href="#download">Get Amaviro</a>
+<nav>
+  <a class="brand" href="#top"><canvas id="logoGlobe" width="68" height="68" aria-hidden="true"></canvas>amaviro</a>
+  <div class="links"><a href="#sports">Sports</a><a href="#fixit">Fix It</a><a href="#watch">Watching</a><a href="#widgets">Widgets</a><a href="#plus">Plus</a><a href="/support/">Support</a></div>
+  <div class="navr">
+    <button id="cityBtn" aria-haspopup="true" aria-expanded="false" aria-controls="cityMenu"><span class="yc">Your City: </span><b id="cityName">London</b> ▾</button>
+    <a class="btn navcta" href="#get">Get Amaviro</a>
+    <div id="cityMenu" role="menu">
+      <div class="grid2" id="cities"></div>
+      <button id="locate">Use My Location</button>
+      <div class="hint" id="locHint">Found on this device. Never sent anywhere.</div>
     </div>
-  </header>
+  </div>
+</nav>
+<div id="rail" aria-hidden="true"></div>
 
-  <!-- Hero -->
-  <section class="hero" style="position:relative;max-width:1200px;margin:0 auto;padding:56px 24px 40px;display:flex;flex-wrap:wrap;align-items:center;gap:48px">
-    <div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px">
-      <span class="lbl" style="color:#EDEBE5">For iPhone, iPad, Mac, Apple TV and Android</span>
-      <h1 style="margin:0;font-size:68px;line-height:1.02;letter-spacing:-.025em;font-weight:700">Find the match. Fix the stream. Keep watching.</h1>
-      <p style="margin:0;font-size:21px;line-height:1.45;color:#EDEBE5;max-width:560px">When a stream stops, Amaviro works out why and switches to what works, so you're back on the match in seconds.</p>
-      <div id="download" style="display:flex;flex-wrap:wrap;gap:12px;padding-top:6px">
-        <a class="btn btn-primary" href="/support/#beta">Join the Beta</a>
-        <span class="btn btn-outline" style="cursor:default;color:#979D97">Coming Soon to the App Store</span>
-        <a class="btn btn-outline" href="#android">Get It on Android</a>
+<main>
+<section id="top" data-shot="hero">
+  <div class="copy">
+    <span class="tag ok" style="align-self:flex-start">Now on Android too</span>
+    <h1>Find the match. Fix the stream. Keep watching.</h1>
+    <p>When a stream stops, Amaviro finds out why and fixes it. You're back on the match in seconds.</p>
+    <div id="get" style="display:flex;flex-direction:column;gap:12px">
+      <div class="seg" role="tablist" aria-label="Your devices"><button role="tab" class="on" data-plat="apple" aria-selected="true">Apple</button><button role="tab" data-plat="android" aria-selected="false">Android</button></div>
+      <div id="platApple" style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn c" href="https://testflight.apple.com/join/N3fmKE4F" target="_blank" rel="noopener">Join the TestFlight Beta</a><span class="btn o">Coming Soon to the App Store</span></div>
+      <div id="platAndroid" class="card" hidden>
+        <div class="codes">
+          <div class="code"><span>Most Devices · 32-bit</span><b>4428276</b><span>Works on every device. Pick this if you're not sure.</span><a class="apk" href="https://github.com/02023698/amaviro-site/releases/latest/download/Amaviro-armeabi.apk">Or download the APK</a></div>
+          <div class="code"><span>Newer Devices · 64-bit</span><b>1860408</b><span>Newer phones, tablets, Google TV and Fire TV Cube.</span><a class="apk" href="https://github.com/02023698/amaviro-site/releases/latest/download/Amaviro-arm64.apk">Or download the APK</a></div>
+        </div>
+        <ol class="steps"><li>Get the <b>Downloader</b> app from your TV's app store.</li><li>Say yes when it asks to install apps.</li><li>Type your code and press Go.</li></ol>
       </div>
-      <p style="margin:0;font-size:14px;color:#979D97">No channels or streams included. Bring your own subscription.</p>
+      <div class="hint">No channels included. You bring your own TV subscription.</div>
+      <div class="here"><span>Showing <b id="heroCity">London</b> tonight.</span><button id="locate2" class="linkbtn">Show My City</button></div>
     </div>
-    <!-- The letter globe: small As on a sphere, never any text on it -->
-    <div aria-hidden="true" style="flex:0 1 440px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px">
-      <div id="globe" class="globe">
-        <canvas></canvas>
-      </div>
-      <span class="lbl" style="font-size:11px;color:#808781">Drag to spin</span>
+  </div>
+</section>
+
+<section id="sports" data-shot="sports">
+  <div class="copy">
+    <span class="eyebrow">Sports First</span>
+    <h2>Every match, and the channel showing it.</h2>
+    <p>Choose your teams once. Amaviro finds the channel showing each match. One press plays it.</p>
+    <div class="card" id="matchCard"></div>
+    <div class="list">
+      <div><b>Your Matches</b><span>All your teams in one place.</span></div>
+      <div><b>Where to Watch</b><span>The best channel for each match.</span></div>
+      <div><b>Live Scores</b><span>Scores while you watch something else.</span></div>
+      <div><b>Kickoff Alerts</b><span>A reminder before kick-off.</span></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Feature tour: pick a feature, or let it play (moves on every 7 seconds until a tab is chosen) -->
-  <section class="tour" aria-label="Amaviro in action" style="position:relative;max-width:1200px;margin:0 auto;padding:30px 24px 90px;display:flex;flex-direction:column;gap:22px">
-    <span class="lbl">See it in action</span>
-    <div style="display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start">
-      <div class="tour-tabs" role="tablist" aria-label="Features" style="flex:1 1 300px;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:6px">
-        
-          <button class="tour-tab on" role="tab" aria-selected="true" data-tab="now" data-device="iPhone" type="button">
-            <span class="tour-progress" aria-hidden="true"></span>
-            <span class="tt">Now</span>
-            <span class="td">Your team’s match first, the channel already found, and live stats on every card.</span>
-          </button>
-        
-          <button class="tour-tab" role="tab" aria-selected="false" data-tab="sports" data-device="iPhone" type="button">
-            <span class="tour-progress" aria-hidden="true"></span>
-            <span class="tt">Sports</span>
-            <span class="td">Live scores at a glance, and every channel showing a match, best picture first.</span>
-          </button>
-        
-          <button class="tour-tab" role="tab" aria-selected="false" data-tab="live" data-device="Apple TV" type="button">
-            <span class="tour-progress" aria-hidden="true"></span>
-            <span class="tt">Live TV</span>
-            <span class="td">Every channel with what’s on now and next, and a mini guide while you watch, made for the Siri Remote.</span>
-          </button>
-        
-          <button class="tour-tab" role="tab" aria-selected="false" data-tab="multi" data-device="iPad" type="button">
-            <span class="tour-progress" aria-hidden="true"></span>
-            <span class="tt">Multiview</span>
-            <span class="td">Up to four channels at once. Two are free; three and four come with Plus.</span>
-          </button>
-        
-          <button class="tour-tab" role="tab" aria-selected="false" data-tab="fix" data-device="iPhone" type="button">
-            <span class="tour-progress" aria-hidden="true"></span>
-            <span class="tt">Fix It</span>
-            <span class="td">What went wrong in plain English, and the fix, one tap away.</span>
-          </button>
-        
-          <button class="tour-tab" role="tab" aria-selected="false" data-tab="widgets" data-device="iPhone" type="button">
-            <span class="tour-progress" aria-hidden="true"></span>
-            <span class="tt">Widgets</span>
-            <span class="td">Server health and your family on your Home and Lock Screen, updating by themselves. Tap one to fix what it shows.</span>
-          </button>
-        
-          <button class="tour-tab" role="tab" aria-selected="false" data-tab="tv" data-device="Apple TV" type="button">
-            <span class="tour-progress" aria-hidden="true"></span>
-            <span class="tt">Apple TV setup</span>
-            <span class="td">Type a code on your iPhone and your TV is ready, providers and all.</span>
-          </button>
-        
-          <button class="tour-tab" role="tab" aria-selected="false" data-tab="android" data-device="Android TV" type="button">
-            <span class="tour-progress" aria-hidden="true"></span>
-            <span class="tt">Android TV</span>
-            <span class="td">Made for the remote on Android TV, Google TV and Fire TV: a live preview beside the channels, and Settings beside its menu.</span>
-          </button>
-        
-      </div>
+<section id="fixit" data-shot="fixit">
+  <div class="copy">
+    <span class="eyebrow">Fix It</span>
+    <h2>When it stops, it tells you why.</h2>
+    <p>Pick what's wrong. Amaviro checks everything, then gives you one button to fix it.</p>
+    <div class="probs" id="probs"></div>
+    <div class="card" id="fixCard"></div>
+  </div>
+</section>
 
-      <div class="tour-stage" role="tabpanel" aria-label="Now" style="flex:2 1 520px;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
-
-        <!-- Now: the score changes, then the stats fill in -->
-        <div class="tour-panel" data-panel="now">
-          <div style="width:min(290px,78vw);aspect-ratio:9/19;box-sizing:border-box;border:9px solid #1A1E1B;border-radius:42px;background:#080B08;overflow:hidden;position:relative">
-            <div aria-hidden="true" style="position:absolute;inset:0 0 auto 0;height:34%;background-image:radial-gradient(rgba(8,11,8,.5) 1px,transparent 1.4px),linear-gradient(103deg,#52CD86,#3E98FF,#A26CE5);background-size:5px 5px,100% 100%;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)"></div>
-            <div style="position:relative;padding:40px 14px 14px;display:flex;flex-direction:column;gap:10px">
-              <div style="font-family:'Geist Mono',monospace;font-size:10px;color:#979D97">Sunday 15 November</div>
-              <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(14,19,15,.85);width:max-content">
-                <span style="width:7px;height:7px;border-radius:50%;background:#52CD86;animation:t-pulse 1.6s ease-in-out infinite"></span>
-                <span style="font-size:11px;color:#979D97">Main Line</span>
-                <span style="font-family:'Geist Mono',monospace;font-size:11px">182 ms</span>
-              </div>
-              <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px;animation:t-rise .5s ease .2s both">
-                <div style="display:flex;align-items:center;gap:7px">
-                  <span style="font-family:'Geist Mono',monospace;font-size:9px;font-weight:600;background:#FF4945;color:#080B08;padding:2px 5px">LIVE 63'</span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:8px;letter-spacing:.1em;color:#979D97">PREMIER LEAGUE</span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:9px;font-weight:600;color:#080B08;background:#52CD86;padding:2px 5px;margin-left:auto;opacity:0;animation:t-flash 2.4s ease 2.5s both">GOAL</span>
-                </div>
-                <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;text-align:center">
-                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="width:30px;height:30px;border-radius:50%;background:#FF4945;color:#080B08;display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;font-size:8px;font-weight:600">HAR</span><span style="font-size:10px;font-weight:600">Harbour FC</span></div>
-                  <span style="position:relative;display:inline-block;width:52px;height:24px;font-family:'Geist Mono',monospace;font-size:20px;font-weight:600">
-                    <span style="position:absolute;left:0;right:0;top:0;animation:t-hide .25s ease 2.4s forwards">1–1</span>
-                    <span style="position:absolute;left:0;right:0;top:0;opacity:0;animation:t-show .3s ease 2.5s forwards">2–1</span>
-                  </span>
-                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="width:30px;height:30px;border-radius:50%;background:#3E98FF;color:#080B08;display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;font-size:8px;font-weight:600">MER</span><span style="font-size:10px;font-weight:600">Meridian United</span></div>
-                </div>
-                <div style="font-size:10px;color:#979D97"><span style="color:#52CD86">▶</span> <span style="color:#EDEBE5">NorthSport 1</span> · +2 more</div>
-                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
-                  <span style="text-align:center;font-size:10px;font-weight:600;background:#EDEBE5;color:#080B08;border-radius:9px;padding:7px 0">Watch Live</span>
-                  <span style="text-align:center;font-size:10px;background:rgba(237,235,229,.1);border-radius:9px;padding:7px 0">Where to Watch</span>
-                </div>
-              </div>
-              <div class="lbl" style="font-size:9px;color:#FF4945;padding-top:4px;animation:t-rise .5s ease .6s both">Match stats</div>
-              <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px;animation:t-rise .5s ease .8s both">
-                
-                  <div style="display:flex;flex-direction:column;gap:4px">
-                    <div style="display:flex;justify-content:space-between;font-size:11px"><span style="font-family:'Geist Mono',monospace">58%</span><span style="color:#979D97">Possession</span><span style="font-family:'Geist Mono',monospace">42%</span></div>
-                    <div style="display:flex;gap:2px;height:3px">
-                      <span style="flex:58;background:#52CD86;border-radius:2px;transform-origin:left;animation:t-grow .8s ease 1s both"></span>
-                      <span style="flex:42;background:#3E98FF;border-radius:2px"></span>
-                    </div>
-                  </div>
-                
-                  <div style="display:flex;flex-direction:column;gap:4px">
-                    <div style="display:flex;justify-content:space-between;font-size:11px"><span style="font-family:'Geist Mono',monospace">11</span><span style="color:#979D97">Shots</span><span style="font-family:'Geist Mono',monospace">6</span></div>
-                    <div style="display:flex;gap:2px;height:3px">
-                      <span style="flex:11;background:#52CD86;border-radius:2px;transform-origin:left;animation:t-grow .8s ease 1.2s both"></span>
-                      <span style="flex:6;background:#3E98FF;border-radius:2px"></span>
-                    </div>
-                  </div>
-                
-                  <div style="display:flex;flex-direction:column;gap:4px">
-                    <div style="display:flex;justify-content:space-between;font-size:11px"><span style="font-family:'Geist Mono',monospace">5</span><span style="color:#979D97">On target</span><span style="font-family:'Geist Mono',monospace">2</span></div>
-                    <div style="display:flex;gap:2px;height:3px">
-                      <span style="flex:5;background:#52CD86;border-radius:2px;transform-origin:left;animation:t-grow .8s ease 1.4s both"></span>
-                      <span style="flex:2;background:#3E98FF;border-radius:2px"></span>
-                    </div>
-                  </div>
-                
-              </div>
-            </div>
-            <div aria-hidden="true" style="position:absolute;left:10px;right:10px;bottom:10px;height:46px;border-radius:23px;background:rgba(26,30,27,.94);display:flex;justify-content:space-around;align-items:center">
-              <span style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#52CD86;font-size:8px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10 9l5 2.5-5 2.5zM8 21h8"></path></svg>Now</span>
-              <span style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#979D97;font-size:8px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"></path></svg></span>
-              <span style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#979D97;font-size:8px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 20h8"></path></svg></span>
-              <span style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#979D97;font-size:8px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"></path></svg></span>
-              <span style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#979D97;font-size:8px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM20 20l-4.5-4.5"></path></svg></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sports: the ticker scrolls, then Where to Watch slides up -->
-        <div class="tour-panel" data-panel="sports" hidden>
-          <div style="width:min(290px,78vw);aspect-ratio:9/19;box-sizing:border-box;border:9px solid #1A1E1B;border-radius:42px;background:#080B08;overflow:hidden;position:relative">
-            <div aria-hidden="true" style="position:absolute;inset:0 0 auto 0;height:34%;background-image:radial-gradient(rgba(8,11,8,.5) 1px,transparent 1.4px),linear-gradient(103deg,#52CD86,#3E98FF,#A26CE5);background-size:5px 5px,100% 100%;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)"></div>
-            <div style="position:relative;padding:40px 12px 12px;display:flex;flex-direction:column;gap:10px">
-              <div style="display:flex;align-items:center;gap:8px">
-                <span style="display:flex;align-items:center;gap:5px;font-family:'Geist Mono',monospace;font-size:9px;font-weight:600;color:#FF4945"><span style="width:6px;height:6px;border-radius:50%;background:#FF4945;animation:t-pulse 1.4s infinite"></span>LIVE</span>
-                <div style="overflow:hidden;flex:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)">
-                  <div style="display:flex;gap:6px;width:max-content;animation:t-marquee 12s linear infinite">
-                    
-                      <span style="font-size:10px;white-space:nowrap;padding:5px 9px;border-radius:999px;background:rgba(8,11,8,.75)">Harbour 2–1 Meridian</span>
-                    
-                      <span style="font-size:10px;white-space:nowrap;padding:5px 9px;border-radius:999px;background:rgba(8,11,8,.75)">Coastal 0–0 Rivers</span>
-                    
-                      <span style="font-size:10px;white-space:nowrap;padding:5px 9px;border-radius:999px;background:rgba(8,11,8,.75)">Northgate 1–3 Eastport</span>
-                    
-                      <span style="font-size:10px;white-space:nowrap;padding:5px 9px;border-radius:999px;background:rgba(8,11,8,.75)">Kickoff 19:45 Westfield v Summit</span>
-                    
-                      <span style="font-size:10px;white-space:nowrap;padding:5px 9px;border-radius:999px;background:rgba(8,11,8,.75)">Harbour 2–1 Meridian</span>
-                    
-                      <span style="font-size:10px;white-space:nowrap;padding:5px 9px;border-radius:999px;background:rgba(8,11,8,.75)">Coastal 0–0 Rivers</span>
-                    
-                      <span style="font-size:10px;white-space:nowrap;padding:5px 9px;border-radius:999px;background:rgba(8,11,8,.75)">Northgate 1–3 Eastport</span>
-                    
-                      <span style="font-size:10px;white-space:nowrap;padding:5px 9px;border-radius:999px;background:rgba(8,11,8,.75)">Kickoff 19:45 Westfield v Summit</span>
-                    
-                  </div>
-                </div>
-              </div>
-              <div class="lbl" style="font-size:9px;padding-top:6px;color:#FF4945">Live now</div>
-              
-                <div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:4px;animation:t-rise .45s ease 0.3s both">
-                  <span style="font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;color:#FF4945">LIVE 63&#x27;</span>
-                  <span style="font-size:12px;font-weight:600">Harbour FC v Meridian United</span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:8px;letter-spacing:.1em;color:#979D97">PREMIER LEAGUE</span>
-                  <span style="font-size:10px;color:#979D97"><span style="color:#52CD86">▶</span> NorthSport 1</span>
-                </div>
-              
-                <div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:4px;animation:t-rise .45s ease 0.5s both">
-                  <span style="font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;color:#FF4945">LIVE 12&#x27;</span>
-                  <span style="font-size:12px;font-weight:600">Westfield v Summit</span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:8px;letter-spacing:.1em;color:#979D97">CHAMPIONSHIP</span>
-                  <span style="font-size:10px;color:#979D97"><span style="color:#52CD86">▶</span> Meridian Sport</span>
-                </div>
-              
-                <div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:4px;animation:t-rise .45s ease 0.7s both">
-                  <span style="font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;color:#FF4945">LIVE 1ST SET</span>
-                  <span style="font-size:12px;font-weight:600">Rafael Jodar v Alexander Zverev</span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:8px;letter-spacing:.1em;color:#979D97">ATP FINALS</span>
-                  <span style="font-size:10px;color:#979D97"><span style="color:#52CD86">▶</span> Harbour Sport</span>
-                </div>
-              
-            </div>
-            <div style="position:absolute;left:0;right:0;bottom:0;background:#141A15;border-top:1px solid #2C322D;border-radius:18px 18px 0 0;padding:14px 14px 18px;display:flex;flex-direction:column;gap:8px;animation:t-sheet .5s cubic-bezier(.2,.8,.2,1) 2.2s both">
-              <span style="width:34px;height:4px;border-radius:2px;background:#2C322D;align-self:center"></span>
-              <span style="font-size:13px;font-weight:600">Where to watch</span>
-              
-                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1E231F">
-                  <span style="font-size:12px;flex:1">NorthSport 1</span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:8px;font-weight:600;background:#52CD86;color:#080B08;padding:2px 4px">BEST</span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:9px;color:#979D97;border:1px solid #2C322D;padding:1px 5px">1080p</span>
-                </div>
-              
-                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1E231F">
-                  <span style="font-size:12px;flex:1">Meridian Sport</span>
-                  
-                  <span style="font-family:'Geist Mono',monospace;font-size:9px;color:#979D97;border:1px solid #2C322D;padding:1px 5px">720p</span>
-                </div>
-              
-                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1E231F">
-                  <span style="font-size:12px;flex:1">Event 03</span>
-                  
-                  <span style="font-family:'Geist Mono',monospace;font-size:9px;color:#979D97;border:1px solid #2C322D;padding:1px 5px">HLS</span>
-                </div>
-              
-            </div>
-          </div>
-        </div>
-
-        <!-- Live TV on Apple TV: focus moves down the channels -->
-        <div class="tour-panel" data-panel="live" hidden>
-          <div style="width:100%;max-width:680px;aspect-ratio:16/9;box-sizing:border-box;border:10px solid #1A1E1B;border-radius:16px;background:#080B08;overflow:hidden;position:relative">
-            <div aria-hidden="true" style="position:absolute;inset:0 0 auto 0;height:45%;background-image:radial-gradient(rgba(8,11,8,.5) 1px,transparent 1.4px),linear-gradient(103deg,#3E98FF,#A26CE5,#F767C1);background-size:5px 5px,100% 100%;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)"></div>
-            <div style="position:relative;height:100%;box-sizing:border-box;padding:3.5% 5%;display:flex;flex-direction:column;gap:3%;font-size:clamp(8px,1.5vw,13px)">
-              <div style="display:flex;justify-content:center;gap:.6em">
-                <span style="display:flex;gap:.2em;padding:.3em;border-radius:999px;background:rgba(14,19,15,.6)">
-                <span style="padding:.4em .8em;border-radius:999px;display:flex;align-items:center"><svg width="1.3em" height="1.3em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10 9l5 2.5-5 2.5zM8 21h8"></path></svg></span>
-                <span style="padding:.4em .8em;border-radius:999px;display:flex;align-items:center"><svg width="1.3em" height="1.3em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"></path></svg></span>
-                <span style="padding:.4em 1em;border-radius:999px;background:#EDEBE5;color:#080B08;font-weight:600;display:flex;align-items:center;gap:.4em"><svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 20h8"></path></svg>Live TV</span>
-                <span style="padding:.4em .8em;border-radius:999px;display:flex;align-items:center"><svg width="1.3em" height="1.3em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"></path></svg></span>
-                <span style="padding:.4em .8em;border-radius:999px;display:flex;align-items:center"><svg width="1.3em" height="1.3em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM20 20l-4.5-4.5"></path></svg></span>
-                </span>
-              </div>
-              <div style="display:flex;gap:.6em;font-size:.9em">
-                <span style="padding:.35em .9em;border-radius:999px;background:#52CD86;color:#080B08;font-weight:600">All</span>
-                <span style="padding:.35em .9em;border-radius:999px;background:rgba(14,19,15,.8)">UK Sports</span>
-                <span style="padding:.35em .9em;border-radius:999px;background:rgba(14,19,15,.8)">Entertainment</span>
-              </div>
-              <div style="position:relative;flex:1;display:flex;flex-direction:column">
-                <span aria-hidden="true" style="position:absolute;left:-1.5%;right:-1.5%;top:0;height:25%;border:2px solid #EDEBE5;border-radius:8px;background:rgba(237,235,229,.06);animation:t-focus 7s ease-in-out infinite"></span>
-                
-                  <div style="height:25%;display:flex;align-items:center;gap:1em;border-bottom:1px solid #1E231F">
-                    <span style="width:2.6em;height:2.6em;display:flex;align-items:center;justify-content:center;background:#141A15;font-family:'Geist Mono',monospace;font-size:.85em;font-weight:600;color:#52CD86">N1</span>
-                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:.25em">
-                      <span style="font-weight:600">NorthSport 1</span>
-                      <span style="color:#979D97;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Live Football: Harbour FC v Meridian United</span>
-                      <span style="display:block;width:40%;height:2px;background:#2C322D"><span style="display:block;height:100%;width:62%;background:#52CD86;transform-origin:left;animation:t-grow 1.2s ease .3s both"></span></span>
-                    </div>
-                    <span style="font-family:'Geist Mono',monospace;font-size:.8em;color:#979D97;border:1px solid #2C322D;padding:.15em .5em">1080p</span>
-                  </div>
-                
-                  <div style="height:25%;display:flex;align-items:center;gap:1em;border-bottom:1px solid #1E231F">
-                    <span style="width:2.6em;height:2.6em;display:flex;align-items:center;justify-content:center;background:#141A15;font-family:'Geist Mono',monospace;font-size:.85em;font-weight:600;color:#F767C1">MS</span>
-                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:.25em">
-                      <span style="font-weight:600">Meridian Sport</span>
-                      <span style="color:#979D97;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Live: Harbour v Meridian</span>
-                      <span style="display:block;width:40%;height:2px;background:#2C322D"><span style="display:block;height:100%;width:40%;background:#52CD86;transform-origin:left;animation:t-grow 1.2s ease .3s both"></span></span>
-                    </div>
-                    <span style="font-family:'Geist Mono',monospace;font-size:.8em;color:#979D97;border:1px solid #2C322D;padding:.15em .5em">720p</span>
-                  </div>
-                
-                  <div style="height:25%;display:flex;align-items:center;gap:1em;border-bottom:1px solid #1E231F">
-                    <span style="width:2.6em;height:2.6em;display:flex;align-items:center;justify-content:center;background:#141A15;font-family:'Geist Mono',monospace;font-size:.85em;font-weight:600;color:#3E98FF">HS</span>
-                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:.25em">
-                      <span style="font-weight:600">Harbour Sport</span>
-                      <span style="color:#979D97;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Coastal Cup Review</span>
-                      <span style="display:block;width:40%;height:2px;background:#2C322D"><span style="display:block;height:100%;width:75%;background:#52CD86;transform-origin:left;animation:t-grow 1.2s ease .3s both"></span></span>
-                    </div>
-                    <span style="font-family:'Geist Mono',monospace;font-size:.8em;color:#979D97;border:1px solid #2C322D;padding:.15em .5em">4K</span>
-                  </div>
-                
-                  <div style="height:25%;display:flex;align-items:center;gap:1em;border-bottom:1px solid #1E231F">
-                    <span style="width:2.6em;height:2.6em;display:flex;align-items:center;justify-content:center;background:#141A15;font-family:'Geist Mono',monospace;font-size:.85em;font-weight:600;color:#FBD509">AN</span>
-                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:.25em">
-                      <span style="font-weight:600">Astra News</span>
-                      <span style="color:#979D97;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">The Evening Briefing</span>
-                      <span style="display:block;width:40%;height:2px;background:#2C322D"><span style="display:block;height:100%;width:30%;background:#52CD86;transform-origin:left;animation:t-grow 1.2s ease .3s both"></span></span>
-                    </div>
-                    <span style="font-family:'Geist Mono',monospace;font-size:.8em;color:#979D97;border:1px solid #2C322D;padding:.15em .5em">HLS</span>
-                  </div>
-                
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Multiview on iPad: screens arrive one by one -->
-        <div class="tour-panel" data-panel="multi" hidden>
-          <div style="width:100%;max-width:600px;aspect-ratio:4/3;box-sizing:border-box;border:12px solid #1A1E1B;border-radius:24px;background:#080B08;overflow:hidden;position:relative">
-            <div style="position:absolute;inset:clamp(6px,1.6vw,12px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,1.6vw,12px)">
-              
-                <div style="position:relative;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 3px #52CD86;background-image:linear-gradient(120deg,#1d4d34,#2a6f8f,#1d4d34);background-size:300% 300%;animation:t-pop .5s ease 0.1s both,t-shimmer 5s ease-in-out 0.1s infinite alternate">
-                  <span style="position:absolute;left:6%;bottom:8%;display:flex;align-items:center;gap:6px;font-size:clamp(9px,1.3vw,12px)">
-                    <span style="font-family:'Geist Mono',monospace;font-size:.8em;font-weight:600;background:#FF4945;color:#080B08;padding:1px 4px">LIVE</span>
-                    <span style="font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)">NorthSport 1</span>
-                  </span>
-                  <span style="position:absolute;left:6%;top:8%;font-size:clamp(8px,1vw,11px);font-weight:600;background:#52CD86;color:#080B08;padding:2px 8px;border-radius:999px">Sound</span>
-                  
-                </div>
-              
-                <div style="position:relative;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 0px #52CD86;background-image:linear-gradient(120deg,#4b2a6b,#7a2f5c,#4b2a6b);background-size:300% 300%;animation:t-pop .5s ease 0.7s both,t-shimmer 5s ease-in-out 0.7s infinite alternate">
-                  <span style="position:absolute;left:6%;bottom:8%;display:flex;align-items:center;gap:6px;font-size:clamp(9px,1.3vw,12px)">
-                    <span style="font-family:'Geist Mono',monospace;font-size:.8em;font-weight:600;background:#FF4945;color:#080B08;padding:1px 4px">LIVE</span>
-                    <span style="font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)">Meridian Sport</span>
-                  </span>
-                  
-                  
-                </div>
-              
-                <div style="position:relative;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 0px #52CD86;background-image:linear-gradient(120deg,#1f3b6d,#2c6a5c,#1f3b6d);background-size:300% 300%;animation:t-pop .5s ease 1.3s both,t-shimmer 5s ease-in-out 1.3s infinite alternate">
-                  <span style="position:absolute;left:6%;bottom:8%;display:flex;align-items:center;gap:6px;font-size:clamp(9px,1.3vw,12px)">
-                    <span style="font-family:'Geist Mono',monospace;font-size:.8em;font-weight:600;background:#FF4945;color:#080B08;padding:1px 4px">LIVE</span>
-                    <span style="font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)">Harbour Sport</span>
-                  </span>
-                  
-                  <span style="position:absolute;right:6%;top:8%;font-family:'Geist Mono',monospace;font-size:clamp(8px,1vw,10px);font-weight:600;background:#EDEBE5;color:#080B08;padding:1px 4px">PLUS</span>
-                </div>
-              
-                <div style="position:relative;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 0px #52CD86;background-image:linear-gradient(120deg,#5c4a12,#6b2a2a,#5c4a12);background-size:300% 300%;animation:t-pop .5s ease 1.9s both,t-shimmer 5s ease-in-out 1.9s infinite alternate">
-                  <span style="position:absolute;left:6%;bottom:8%;display:flex;align-items:center;gap:6px;font-size:clamp(9px,1.3vw,12px)">
-                    <span style="font-family:'Geist Mono',monospace;font-size:.8em;font-weight:600;background:#FF4945;color:#080B08;padding:1px 4px">LIVE</span>
-                    <span style="font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)">Astra News</span>
-                  </span>
-                  
-                  <span style="position:absolute;right:6%;top:8%;font-family:'Geist Mono',monospace;font-size:clamp(8px,1vw,10px);font-weight:600;background:#EDEBE5;color:#080B08;padding:1px 4px">PLUS</span>
-                </div>
-              
-            </div>
-          </div>
-        </div>
-
-        <!-- Fix It: checks tick through, then the fix -->
-        <div class="tour-panel" data-panel="fix" hidden>
-          <div style="width:min(290px,78vw);aspect-ratio:9/19;box-sizing:border-box;border:9px solid #1A1E1B;border-radius:42px;background:#080B08;overflow:hidden;position:relative">
-            <div aria-hidden="true" style="position:absolute;inset:0 0 auto 0;height:30%;background-image:radial-gradient(rgba(8,11,8,.5) 1px,transparent 1.4px),linear-gradient(103deg,#FBD509,#52CD86,#3E98FF);background-size:5px 5px,100% 100%;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)"></div>
-            <div style="position:relative;padding:44px 14px 14px;display:flex;flex-direction:column;gap:10px">
-              <span style="font-size:18px;font-weight:700">Fix a Problem</span>
-              <span style="font-size:11px;color:#979D97">Checking NorthSport 2…</span>
-              <div class="card" style="padding:4px 12px;display:flex;flex-direction:column">
-                
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #1E231F">
-                    <span style="font-size:12px">Your internet</span>
-                    <span style="position:relative;display:inline-flex;align-items:center;justify-content:flex-end;min-width:54px;height:16px">
-                      <span style="width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid #2C322D;border-top-color:#EDEBE5;animation:t-spin .7s linear infinite,t-hide .15s ease 0.6s forwards"></span>
-                      <span style="position:absolute;right:0;top:0;display:flex;align-items:center;gap:5px;opacity:0;animation:t-show .25s ease 0.6s forwards;font-family:'Geist Mono',monospace;font-size:10px;color:#52CD86">
-                        OK
-                        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
-                      </span>
-                    </span>
-                  </div>
-                
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #1E231F">
-                    <span style="font-size:12px">Provider’s server</span>
-                    <span style="position:relative;display:inline-flex;align-items:center;justify-content:flex-end;min-width:54px;height:16px">
-                      <span style="width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid #2C322D;border-top-color:#EDEBE5;animation:t-spin .7s linear infinite,t-hide .15s ease 1.2s forwards"></span>
-                      <span style="position:absolute;right:0;top:0;display:flex;align-items:center;gap:5px;opacity:0;animation:t-show .25s ease 1.2s forwards;font-family:'Geist Mono',monospace;font-size:10px;color:#52CD86">
-                        182 ms
-                        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
-                      </span>
-                    </span>
-                  </div>
-                
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #1E231F">
-                    <span style="font-size:12px">Your login</span>
-                    <span style="position:relative;display:inline-flex;align-items:center;justify-content:flex-end;min-width:54px;height:16px">
-                      <span style="width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid #2C322D;border-top-color:#EDEBE5;animation:t-spin .7s linear infinite,t-hide .15s ease 1.8s forwards"></span>
-                      <span style="position:absolute;right:0;top:0;display:flex;align-items:center;gap:5px;opacity:0;animation:t-show .25s ease 1.8s forwards;font-family:'Geist Mono',monospace;font-size:10px;color:#52CD86">
-                        OK
-                        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
-                      </span>
-                    </span>
-                  </div>
-                
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #1E231F">
-                    <span style="font-size:12px">This stream</span>
-                    <span style="position:relative;display:inline-flex;align-items:center;justify-content:flex-end;min-width:54px;height:16px">
-                      <span style="width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid #2C322D;border-top-color:#EDEBE5;animation:t-spin .7s linear infinite,t-hide .15s ease 2.6s forwards"></span>
-                      <span style="position:absolute;right:0;top:0;display:flex;align-items:center;gap:5px;opacity:0;animation:t-show .25s ease 2.6s forwards;font-family:'Geist Mono',monospace;font-size:10px;color:#FF4945">
-                        Format
-                        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
-                      </span>
-                    </span>
-                  </div>
-                
-              </div>
-              <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px;border-color:#FF4945;animation:t-rise .5s ease 3.3s both">
-                <span class="lbl" style="font-size:9px;color:#FF4945">What's wrong</span>
-                <span style="font-size:12px;line-height:1.45">Apple's player can't open this stream's format. Your provider and connection are fine.</span>
-                <span style="align-self:stretch;text-align:center;font-size:12px;font-weight:600;background:#EDEBE5;color:#080B08;border-radius:8px;padding:8px">Use Compatibility Player</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Android TV (Material for TV): Live TV with a live preview beside the list, then Settings beside its menu -->
-        <div class="tour-panel" data-panel="android" hidden>
-          <div style="width:100%;max-width:680px;aspect-ratio:16/9;box-sizing:border-box;border:10px solid #1A1E1B;border-radius:16px;background:#080B08;overflow:hidden;position:relative">
-            <div aria-hidden="true" style="position:absolute;inset:0 0 auto 0;height:45%;background-image:radial-gradient(rgba(8,11,8,.5) 1px,transparent 1.4px),linear-gradient(103deg,#3E98FF,#A26CE5,#F767C1);background-size:5px 5px,100% 100%;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)"></div>
-            <!-- Scene 1: Live TV. The highlight moves down the channels; the focused row turns ivory with dark text. -->
-            <div style="position:absolute;inset:0;padding:3.5% 4.5%;display:flex;flex-direction:column;gap:4%;font-size:clamp(6px,1.2vw,11.5px);animation:t-hide .35s ease 3.7s forwards">
-              <div style="display:flex;align-items:center;gap:.8em">
-                  <span style="display:flex;gap:.15em;padding:.3em;border-radius:999px;background:rgba(14,19,15,.75)"><span style="padding:.45em 1em;border-radius:999px;display:flex;align-items:center;gap:.45em;color:#B6BBB5"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10 9l5 2.5-5 2.5zM8 21h8"></path></svg>Now</span><span style="padding:.45em 1em;border-radius:999px;display:flex;align-items:center;gap:.45em;color:#B6BBB5"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"></path></svg>Sports</span><span style="padding:.45em 1em;border-radius:999px;display:flex;align-items:center;gap:.45em;background:#EDEBE5;color:#080B08;font-weight:600"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 20h8"></path></svg>Live TV</span><span style="padding:.45em 1em;border-radius:999px;display:flex;align-items:center;gap:.45em;color:#B6BBB5"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"></path></svg>Watch</span></span>
-                  <span style="margin-left:auto;width:2.4em;height:2.4em;border-radius:50%;background:rgba(14,19,15,.75);display:flex;align-items:center;justify-content:center"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM20 20l-4.5-4.5"></path></svg></span>
-                  <span style="width:2.4em;height:2.4em;border-radius:50%;background:rgba(14,19,15,.75);color:#EDEBE5;display:flex;align-items:center;justify-content:center"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4"></path></svg></span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:.9em">20:45</span>
-                </div>
-              <div style="flex:1;min-height:0;display:grid;grid-template-columns:17% 45% minmax(0,1fr);gap:3%">
-                <div style="display:flex;flex-direction:column;gap:.35em;color:#B6BBB5">
-                  <span style="padding:.45em .6em">Favourites</span>
-                  <span style="padding:.45em .6em;border-radius:.6em;background:#141914;color:#EDEBE5;box-shadow:inset 2px 0 0 #3E98FF">All</span>
-                  <span style="padding:.45em .6em">UK Sports</span><span style="padding:.45em .6em">Events</span><span style="padding:.45em .6em">Kids</span>
-                </div>
-                <div style="position:relative;display:flex;flex-direction:column">
-                  <span aria-hidden="true" style="position:absolute;left:-2%;right:-2%;top:0;height:25%;border-radius:.8em;background:#EDEBE5;mix-blend-mode:difference;animation:t-focus 7s ease-in-out infinite;z-index:1"></span>
-                  
-                    <div style="height:25%;display:flex;align-items:center;gap:.8em">
-                      <span style="width:2.4em;height:2.4em;flex:none;border-radius:.5em;display:flex;align-items:center;justify-content:center;background:#141A15;font-family:'Geist Mono',monospace;font-size:.85em;font-weight:600;color:#52CD86">N1</span>
-                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:.3em">
-                        <span style="font-weight:600">NorthSport 1</span>
-                        <span style="color:#979D97;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Live Football: Harbour FC v Meridian United</span>
-                        <span style="display:block;width:60%;height:2px;background:#2C322D"><span style="display:block;height:100%;width:62%;background:#52CD86;transform-origin:left;animation:t-grow 1.2s ease .3s both"></span></span>
-                      </div>
-                    </div>
-                  
-                    <div style="height:25%;display:flex;align-items:center;gap:.8em">
-                      <span style="width:2.4em;height:2.4em;flex:none;border-radius:.5em;display:flex;align-items:center;justify-content:center;background:#141A15;font-family:'Geist Mono',monospace;font-size:.85em;font-weight:600;color:#F767C1">MS</span>
-                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:.3em">
-                        <span style="font-weight:600">Meridian Sport</span>
-                        <span style="color:#979D97;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Live: Harbour v Meridian</span>
-                        <span style="display:block;width:60%;height:2px;background:#2C322D"><span style="display:block;height:100%;width:40%;background:#52CD86;transform-origin:left;animation:t-grow 1.2s ease .3s both"></span></span>
-                      </div>
-                    </div>
-                  
-                    <div style="height:25%;display:flex;align-items:center;gap:.8em">
-                      <span style="width:2.4em;height:2.4em;flex:none;border-radius:.5em;display:flex;align-items:center;justify-content:center;background:#141A15;font-family:'Geist Mono',monospace;font-size:.85em;font-weight:600;color:#3E98FF">HS</span>
-                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:.3em">
-                        <span style="font-weight:600">Harbour Sport</span>
-                        <span style="color:#979D97;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Coastal Cup Review</span>
-                        <span style="display:block;width:60%;height:2px;background:#2C322D"><span style="display:block;height:100%;width:75%;background:#52CD86;transform-origin:left;animation:t-grow 1.2s ease .3s both"></span></span>
-                      </div>
-                    </div>
-                  
-                    <div style="height:25%;display:flex;align-items:center;gap:.8em">
-                      <span style="width:2.4em;height:2.4em;flex:none;border-radius:.5em;display:flex;align-items:center;justify-content:center;background:#141A15;font-family:'Geist Mono',monospace;font-size:.85em;font-weight:600;color:#FBD509">AN</span>
-                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:.3em">
-                        <span style="font-weight:600">Astra News</span>
-                        <span style="color:#979D97;font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">The Evening Briefing</span>
-                        <span style="display:block;width:60%;height:2px;background:#2C322D"><span style="display:block;height:100%;width:30%;background:#52CD86;transform-origin:left;animation:t-grow 1.2s ease .3s both"></span></span>
-                      </div>
-                    </div>
-                  
-                </div>
-                <div style="display:flex;flex-direction:column;gap:.6em;min-width:0">
-                  <div style="position:relative;aspect-ratio:16/9;border-radius:.9em;overflow:hidden;background-image:linear-gradient(120deg,#1d3b2a,#14324f,#2a1d45,#1d3b2a);background-size:300% 300%;animation:t-shimmer 5s ease-in-out infinite alternate">
-                    <span style="position:absolute;left:.6em;top:.6em;font-family:'Geist Mono',monospace;font-size:.75em;font-weight:600;background:#FF4945;color:#080B08;padding:.15em .45em;border-radius:.3em">LIVE</span>
-                    <span style="position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(237,235,229,.15)"><span style="display:block;height:100%;width:62%;background:#52CD86"></span></span>
-                  </div>
-                  <span style="font-family:'Geist Mono',monospace;font-size:.75em;letter-spacing:.12em;color:#979D97">NORTHSPORT 1 · 20:00–22:00</span>
-                  <span style="font-weight:700;font-size:1.15em">Harbour FC v Meridian United</span>
-                  <span style="font-size:.85em;color:#979D97">Next: Match of the Night</span>
-                  <div style="display:flex;flex-wrap:wrap;gap:.4em"><span style="padding:.4em 1em;border-radius:999px;font-size:.85em;background:#52CD86;color:#080B08;font-weight:600">▶ Watch</span><span style="padding:.4em 1em;border-radius:999px;font-size:.85em;background:#1A201B">Schedule</span><span style="padding:.4em 1em;border-radius:999px;font-size:.85em;background:#1A201B">TV Guide</span><span style="padding:.4em 1em;border-radius:999px;font-size:.85em;background:#1A201B">Multiview</span></div>
-                </div>
-              </div>
-            </div>
-            <!-- Scene 2: Settings, the page beside its menu -->
-            <div style="position:absolute;inset:0;padding:3.5% 4.5%;display:flex;flex-direction:column;gap:4%;font-size:clamp(6px,1.2vw,11.5px);opacity:0;animation:t-show .4s ease 3.8s forwards">
-              <div style="display:flex;align-items:center;gap:.8em">
-                  <span style="display:flex;gap:.15em;padding:.3em;border-radius:999px;background:rgba(14,19,15,.75)"><span style="padding:.45em 1em;border-radius:999px;display:flex;align-items:center;gap:.45em;color:#B6BBB5"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10 9l5 2.5-5 2.5zM8 21h8"></path></svg>Now</span><span style="padding:.45em 1em;border-radius:999px;display:flex;align-items:center;gap:.45em;color:#B6BBB5"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"></path></svg>Sports</span><span style="padding:.45em 1em;border-radius:999px;display:flex;align-items:center;gap:.45em;color:#B6BBB5"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 20h8"></path></svg>Live TV</span><span style="padding:.45em 1em;border-radius:999px;display:flex;align-items:center;gap:.45em;color:#B6BBB5"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"></path></svg>Watch</span></span>
-                  <span style="margin-left:auto;width:2.4em;height:2.4em;border-radius:50%;background:rgba(14,19,15,.75);display:flex;align-items:center;justify-content:center"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM20 20l-4.5-4.5"></path></svg></span>
-                  <span style="width:2.4em;height:2.4em;border-radius:50%;background:#EDEBE5;color:#080B08;display:flex;align-items:center;justify-content:center"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4"></path></svg></span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:.9em">20:45</span>
-                </div>
-              <div style="flex:1;min-height:0;display:grid;grid-template-columns:30% minmax(0,1fr);gap:5%">
-                <div style="display:flex;flex-direction:column;gap:.2em">
-                  <span style="font-size:1.5em;font-weight:800;padding:0 .4em .2em">Settings</span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:.7em;letter-spacing:.14em;color:#979D97;padding:.4em .6em .2em">YOUR ACCOUNT</span>
-                  <span style="display:flex;align-items:center;gap:.6em;padding:.45em .6em;border-radius:.7em;"><span style="width:1.7em;height:1.7em;border-radius:.45em;background:#141914;color:#3E98FF;display:flex;align-items:center;justify-content:center"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v10H4zM8 20h8"></path></svg></span>Your Providers</span>
-                  <span style="display:flex;align-items:center;gap:.6em;padding:.45em .6em;border-radius:.7em;"><span style="width:1.7em;height:1.7em;border-radius:.45em;background:#141914;color:#52CD86;display:flex;align-items:center;justify-content:center"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"></path></svg></span>Amaviro Plus</span>
-                  <span style="font-family:'Geist Mono',monospace;font-size:.7em;letter-spacing:.14em;color:#979D97;padding:.6em .6em .2em">WATCHING</span>
-                  <span style="display:flex;align-items:center;gap:.6em;padding:.45em .6em;border-radius:.7em;"><span style="width:1.7em;height:1.7em;border-radius:.45em;background:#141914;color:#FBD509;display:flex;align-items:center;justify-content:center"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"></path></svg></span>Sports</span>
-                  <span style="display:flex;align-items:center;gap:.6em;padding:.45em .6em;border-radius:.7em;background:#1A201B;box-shadow:inset 3px 0 0 #FBD509;font-weight:600"><span style="width:1.7em;height:1.7em;border-radius:.45em;background:#141914;color:#52CD86;display:flex;align-items:center;justify-content:center"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM10 9l5 3-5 3z"></path></svg></span>Playback</span>
-                  <span style="display:flex;align-items:center;gap:.6em;padding:.45em .6em;border-radius:.7em;"><span style="width:1.7em;height:1.7em;border-radius:.45em;background:#141914;color:#3E98FF;display:flex;align-items:center;justify-content:center"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"></path></svg></span>VPN and DNS</span>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:.6em;min-width:0">
-                  <span style="font-family:'Geist Mono',monospace;font-size:.7em;letter-spacing:.14em">WATCHING</span>
-                  <span style="font-size:1.8em;font-weight:800;line-height:1">Playback</span>
-                  <div style="display:flex;gap:.3em;padding:.3em;border-radius:.9em;background:#0E130F;border:1px solid #2C322D;animation:t-rise .4s ease 4.1s both">
-                    <span style="flex:1;padding:.5em .7em;border-radius:.6em;background:#1A201B;box-shadow:inset 0 0 0 1.5px #52CD86"><b>Automatic</b></span>
-                    <span style="flex:1;padding:.5em .7em;color:#B6BBB5">Main Only</span>
-                    <span style="flex:1;padding:.5em .7em;color:#B6BBB5">Compatibility</span>
-                  </div>
-                  <div style="display:flex;flex-direction:column;gap:.45em;animation:t-rise .4s ease 4.3s both">
-                    <div style="display:flex;align-items:center;gap:.8em;padding:.6em .9em;border-radius:.8em;background:#EDEBE5;color:#080B08"><span style="display:flex;flex-direction:column;gap:.15em;min-width:0"><b style="font-weight:600">Switch Players When a Channel Won't Play</b><span style="font-size:.8em;color:#3A413B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Remembered for that channel</span></span><span style="margin-left:auto;flex:none;width:2.6em;height:1.5em;border-radius:999px;background:#52CD86;position:relative"><span style="position:absolute;top:.2em;right:.2em;width:1.1em;height:1.1em;border-radius:50%;background:#080B08"></span></span></div>
-                    <div style="display:flex;align-items:center;gap:.8em;padding:.6em .9em;border-radius:.8em;background:#0E130F"><span style="display:flex;flex-direction:column;gap:.15em;min-width:0"><b style="font-weight:600">Switch to a Backup Server</b><span style="font-size:.8em;color:#979D97;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">When the one in use stops answering</span></span><span style="margin-left:auto;flex:none;width:2.6em;height:1.5em;border-radius:999px;background:#52CD86;position:relative"><span style="position:absolute;top:.2em;right:.2em;width:1.1em;height:1.1em;border-radius:50%;background:#080B08"></span></span></div>
-                    <div style="display:flex;align-items:center;gap:.8em;padding:.6em .9em;border-radius:.8em;background:#0E130F"><span style="display:flex;flex-direction:column;gap:.15em;min-width:0"><b style="font-weight:600">Reconnect Quietly After a Stall</b><span style="font-size:.8em;color:#979D97;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Up to twice a minute</span></span><span style="margin-left:auto;flex:none;width:2.6em;height:1.5em;border-radius:999px;background:#52CD86;position:relative"><span style="position:absolute;top:.2em;right:.2em;width:1.1em;height:1.1em;border-radius:50%;background:#080B08"></span></span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Apple TV setup: the code types in, then it's connected -->
-        <div class="tour-panel" data-panel="tv" hidden>
-          <div style="width:100%;max-width:680px;aspect-ratio:16/9;box-sizing:border-box;border:10px solid #1A1E1B;border-radius:16px;background:#080B08;overflow:hidden;position:relative">
-            <div aria-hidden="true" style="position:absolute;inset:0 0 auto 0;height:50%;background-image:radial-gradient(rgba(8,11,8,.5) 1px,transparent 1.4px),linear-gradient(103deg,#FBD509,#52CD86,#3E98FF);background-size:5px 5px,100% 100%;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)"></div>
-            <div style="position:relative;height:100%;box-sizing:border-box;padding:6% 8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;text-align:center;font-size:clamp(8px,1.5vw,14px)">
-              <span class="lbl" style="font-size:.85em;color:#EDEBE5">Set up Apple TV</span>
-              <span style="font-size:1.6em;font-weight:700">Type this code on your iPhone</span>
-              <span style="color:#979D97">Settings, Your Providers, Set Up Apple TV</span>
-              <div style="display:flex;gap:.6em">
-                
-                  <span style="width:2.6em;height:3.2em;display:flex;align-items:center;justify-content:center;border:1px solid #2C322D;background:#0E130F;font-family:'Geist Mono',monospace;font-size:1.4em;font-weight:600"><span style="opacity:0;animation:t-show .2s ease 0.50s forwards">4</span></span>
-                
-                  <span style="width:2.6em;height:3.2em;display:flex;align-items:center;justify-content:center;border:1px solid #2C322D;background:#0E130F;font-family:'Geist Mono',monospace;font-size:1.4em;font-weight:600"><span style="opacity:0;animation:t-show .2s ease 0.85s forwards">8</span></span>
-                
-                  <span style="width:2.6em;height:3.2em;display:flex;align-items:center;justify-content:center;border:1px solid #2C322D;background:#0E130F;font-family:'Geist Mono',monospace;font-size:1.4em;font-weight:600"><span style="opacity:0;animation:t-show .2s ease 1.20s forwards">2</span></span>
-                
-                  <span style="width:2.6em;height:3.2em;display:flex;align-items:center;justify-content:center;border:1px solid #2C322D;background:#0E130F;font-family:'Geist Mono',monospace;font-size:1.4em;font-weight:600"><span style="opacity:0;animation:t-show .2s ease 1.55s forwards">7</span></span>
-                
-                  <span style="width:2.6em;height:3.2em;display:flex;align-items:center;justify-content:center;border:1px solid #2C322D;background:#0E130F;font-family:'Geist Mono',monospace;font-size:1.4em;font-weight:600"><span style="opacity:0;animation:t-show .2s ease 1.90s forwards">1</span></span>
-                
-                  <span style="width:2.6em;height:3.2em;display:flex;align-items:center;justify-content:center;border:1px solid #2C322D;background:#0E130F;font-family:'Geist Mono',monospace;font-size:1.4em;font-weight:600"><span style="opacity:0;animation:t-show .2s ease 2.25s forwards">9</span></span>
-                
-              </div>
-              <span style="display:flex;align-items:center;gap:.5em;color:#52CD86;font-weight:600;animation:t-rise .5s ease 3.2s both">
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
-                Connected · Main Line and Line 2 added
-              </span>
-            </div>
-          </div>
-        </div>
-
-
-        <!-- Widgets: the Home Screen fills in, an address drops, the backup takes over, the family rings light up -->
-        <div class="tour-panel" data-panel="widgets" hidden>
-          <div style="width:min(290px,78vw);aspect-ratio:9/19;box-sizing:border-box;border:9px solid #1A1E1B;border-radius:42px;overflow:hidden;position:relative;background:linear-gradient(160deg,#1d2a4a 0%,#3a1f4f 45%,#14181f 100%)">
-            <div style="position:relative;padding:34px 12px 12px;display:flex;flex-direction:column;gap:10px;font-family:'TASA Orbiter',system-ui,sans-serif">
-              <div style="text-align:center;font-size:30px;font-weight:600;color:#EDEBE5;letter-spacing:-.02em">13:31</div>
-              <!-- Server Health, medium -->
-              <div style="background:#1C1F26;border:1px solid #2C3039;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:7px;animation:t-pop .45s ease .2s both">
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <span style="font-size:11px;font-weight:600;color:#E6E8EC">Line 2</span>
-                  <span style="position:relative;font-size:9px;font-weight:600;padding:1px 6px;border-radius:9px;background:rgba(56,204,101,.16);color:#38CC65">Online</span>
-                </div>
-                <div style="display:flex;gap:8px;align-items:center">
-                  <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true" style="flex:none"><circle cx="19" cy="19" r="15" fill="none" stroke="#2C3039" stroke-width="4"/><circle cx="19" cy="19" r="15" fill="none" stroke="#38CC65" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2" transform="rotate(-90 19 19)" style="--len:94.2;--to:6;animation:t-ring 1.2s ease .5s both"/><text x="19" y="22" text-anchor="middle" fill="#E6E8EC" font-size="10" font-weight="600">45</text></svg>
-                  <svg width="100%" height="38" viewBox="0 0 200 38" preserveAspectRatio="none" aria-hidden="true" style="flex:1"><g style="opacity:0;animation:t-show .4s ease 2.6s forwards"><rect x="62" y="0" width="26" height="38" fill="#F03A47" opacity=".22"/></g><path d="M0 30 L20 29 L40 31 L55 27 L70 12 L85 4 L100 18 L115 28 L140 29 L170 27 L200 29" fill="none" stroke="#4797FF" stroke-width="2" stroke-dasharray="300" style="--len:300;animation:t-draw 1.6s ease .6s both"/></svg>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:4px;font-size:9.5px">
-                  <div style="position:relative;display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:9px;background:rgba(71,151,255,.16);border:1px solid #4797FF;animation:t-rise .35s ease .9s both">
-                    <span style="width:5px;height:5px;border-radius:50%;background:#38CC65"></span><span style="color:#E6E8EC">tv1.example.net</span>
-                    <span style="margin-left:auto;color:#4797FF">45 ms</span>
-                  </div>
-                  <div style="position:relative;display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:9px;background:#22262E;animation:t-rise .35s ease 1.05s both">
-                    <span style="width:5px;height:5px;border-radius:50%;background:#38CC65"></span><span style="color:#E6E8EC">cf.example.net</span>
-                    <span style="margin-left:auto;color:#8A8F98">62 ms</span>
-                  </div>
-                  <div style="position:relative;display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:9px;background:#22262E;animation:t-rise .35s ease 1.2s both">
-                    <span style="width:5px;height:5px;border-radius:50%;background:#38CC65"></span><span style="color:#E6E8EC">tv3.example.net</span>
-                    <span style="margin-left:auto;color:#8A8F98">58 ms</span>
-                    <!-- At 2.6 s it stops answering -->
-                    <span style="position:absolute;inset:-1px;display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:9px;background:#2A1B1E;opacity:0;animation:t-show .3s ease 2.6s forwards"><span style="width:5px;height:5px;border-radius:50%;background:#F03A47"></span><span style="color:#E6E8EC">tv3.example.net</span><span style="margin-left:auto;color:#F03A47">offline</span></span>
-                  </div>
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;font-size:9.5px;padding:4px 7px;border-radius:8px;background:#2A1B1E;opacity:0;animation:t-show .3s ease 3.1s forwards">
-                  <span style="width:5px;height:5px;border-radius:50%;background:#F03A47"></span><span style="color:#E6E8EC">tv3 isn't answering</span><span style="margin-left:auto;color:#38CC65;font-weight:600">Full Check</span>
-                </div>
-              </div>
-              <!-- Family, small, and a second small widget -->
-              <div style="display:flex;gap:10px">
-                <div style="flex:1;aspect-ratio:1;background:#1C1F26;border:1px solid #2C3039;border-radius:16px;padding:9px;display:flex;flex-direction:column;justify-content:space-between;animation:t-pop .45s ease 3.6s both">
-                  <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:#E6E8EC"><span>Family</span><span style="font-size:9px;padding:0 5px;border-radius:8px;background:rgba(245,166,35,.16);color:#F5A623">1</span></div>
-                  <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="#2C3039" stroke-width="5"/><circle cx="22" cy="22" r="17" fill="none" stroke="#38CC65" stroke-width="5" stroke-linecap="round" stroke-dasharray="106.8" transform="rotate(-90 22 22)" style="--len:106.8;--to:15;animation:t-ring 1s ease 3.9s both"/><text x="22" y="25.5" text-anchor="middle" fill="#E6E8EC" font-size="10" font-weight="600">6/7</text></svg>
-                  <div style="display:flex;gap:3px">
-                    <span style="width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px #38CC65;background:rgba(62,152,255,.16);animation:t-pop .3s ease 4.2s both"></span>
-                    <span style="width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px #4797FF;background:rgba(251,213,9,.16);animation:t-pop .3s ease 4.3s both"></span>
-                    <span style="width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px #F03A47;background:rgba(162,108,229,.16);animation:t-pop .3s ease 4.4s both"></span>
-                    <span style="width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px #38CC65;background:rgba(82,205,134,.16);animation:t-pop .3s ease 4.5s both"></span>
-                  </div>
-                </div>
-                <div style="flex:1;aspect-ratio:1;background:#1C1F26;border:1px solid #2C3039;border-radius:16px;padding:9px;display:flex;flex-direction:column;justify-content:space-between;animation:t-pop .45s ease 3.8s both">
-                  <span style="font-size:10px;font-weight:600;color:#E6E8EC">Maya's iPhone</span>
-                  <span style="font-size:10px;line-height:1.35;color:#8A8F98">Can't sign in to Main Line</span>
-                  <span style="text-align:center;font-size:10px;font-weight:600;padding:5px;border-radius:8px;background:rgba(56,204,101,.16);color:#38CC65;animation:t-pop .35s ease 4.8s both">Send Login</span>
-                </div>
-              </div>
-              <div style="text-align:center;font-family:'Geist Mono',monospace;font-size:9px;color:#C9CCD1;opacity:0;animation:t-show .4s ease 5.4s forwards">Updated by itself · 2 min ago</div>
-            </div>
-          </div>
-        </div>
-
-        <p class="tour-caption" style="display:none;margin:0;text-align:center;font-size:15px;line-height:1.5;color:#979D97;max-width:520px">Your team’s match first, the channel already found, and live stats on every card.</p>
-        <span class="lbl" style="font-size:11px">iPhone</span>
-      </div>
+<section id="watch" data-shot="watch">
+  <div class="copy">
+    <span class="eyebrow">Watching</span>
+    <h2>Keeps tricky streams playing.</h2>
+    <p>Live TV, the guide, films and series. If a channel won't play, Amaviro tries another way and remembers it.</p>
+    <div class="card">
+      <div class="row" style="border-top:0"><span>Switch Players When a Channel Won't Play</span><span class="tag ok">On</span></div>
+      <div class="row"><span>Switch to a Backup Server</span><span class="tag ok">On</span></div>
+      <div class="row"><span>Reconnect Quietly After a Stall</span><span class="tag ok">On</span></div>
+      <div class="row"><span>Multiview<span class="plus">PLUS</span></span><span>Watch four at once</span></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Sports first -->
-  <section style="max-width:1200px;margin:0 auto;padding:40px 24px 90px;display:flex;flex-wrap:wrap;gap:48px">
-    <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:18px">
-      <span class="lbl" style="color:#52CD86">Sports first</span>
-      <h2 style="margin:0;font-size:44px;line-height:1.08;letter-spacing:-.02em;font-weight:700">Every match, and the channel showing it.</h2>
-      <p style="margin:0;font-size:18px;line-height:1.55;color:#979D97">Pick your sports, leagues and teams once. Amaviro reads your provider's guide and finds the channel for each match, so one press plays it.</p>
+<section id="family" data-shot="family">
+  <div class="copy">
+    <span class="eyebrow">Family</span>
+    <h2>The whole household, looked after.</h2>
+    <p>Share your providers and favourites with everyone at home. If someone can't sign in, you'll see it and can send them the login.</p>
+    <div class="card">
+      <div class="row" style="border-top:0"><span>Maya's Phone</span><span class="tag bad">Can't Sign In</span></div>
+      <div class="row"><span>Living Room TV</span><span class="tag ok">Watching</span></div>
+      <div class="row"><span>Kitchen Tablet</span><span class="tag ok">Ready</span></div>
+      <button class="btn g" style="width:100%;margin-top:8px" id="sendLogin">Send Login to Maya</button>
     </div>
-    <div style="flex:1 1 560px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
-      
-        <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:8px;min-height:150px">
-          <div style="font-size:18px;font-weight:600">Your matches</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">Live now and starting soon, your teams first, with the channel already found.</div>
-        </div>
-      
-        <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:8px;min-height:150px">
-          <div style="font-size:18px;font-weight:600">Where to watch</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">Every channel showing a match, from your guide, best picture first.</div>
-        </div>
-      
-        <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:8px;min-height:150px">
-          <div style="font-size:18px;font-weight:600">Live scores</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">A calm ticker on Sports, a filter for each league, and possession and shots on every match card.</div>
-        </div>
-      
-        <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:8px;min-height:150px">
-          <div style="font-size:18px;font-weight:600">Kickoff alerts</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">A reminder before your team plays, with the channel to tap.</div>
-        </div>
-      
-    </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Feature grid -->
-  <section style="max-width:1200px;margin:0 auto;padding:40px 24px 90px;display:flex;flex-direction:column;gap:28px">
-    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <span class="lbl">Built for the way IPTV really behaves</span>
-        <h2 style="margin:0;font-size:44px;line-height:1.08;letter-spacing:-.02em;font-weight:700">Calm when things go wrong.</h2>
-      </div>
-      <a class="btn btn-outline" href="/features/">See every feature</a>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px">
-      
-        <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
-          <span aria-hidden="true" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:rgba(62,152,255,.14);color:#3E98FF;border-radius:9px;font-family:'Geist Mono',monospace;font-size:13px;font-weight:600">XT</span>
-          <div style="font-size:18px;font-weight:600">Your provider, as it comes</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">Xtream, M3U playlists and MAG portals. Paste your provider’s message and Amaviro fills it in.</div>
-        </div>
-      
-        <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
-          <span aria-hidden="true" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:rgba(255,73,69,.14);color:#FF4945;border-radius:9px;font-family:'Geist Mono',monospace;font-size:13px;font-weight:600">FX</span>
-          <div style="font-size:18px;font-weight:600">Fix It</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">What went wrong in plain English, who can fix it, and one-tap fixes.</div>
-        </div>
-      
-        <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
-          <span aria-hidden="true" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:rgba(82,205,134,.14);color:#52CD86;border-radius:9px;font-family:'Geist Mono',monospace;font-size:13px;font-weight:600">⇄</span>
-          <div style="font-size:18px;font-weight:600">Plays the awkward streams</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">Apple’s player first, a compatibility player for the rest, chosen for each channel.</div>
-        </div>
-      
-        <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
-          <span aria-hidden="true" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:rgba(162,108,229,.14);color:#A26CE5;border-radius:9px;font-family:'Geist Mono',monospace;font-size:13px;font-weight:600">2×2</span>
-          <div style="font-size:18px;font-weight:600">Multiview</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">Up to four channels at once on iPad, Mac and Apple TV.</div>
-        </div>
-      
-        <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
-          <span aria-hidden="true" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:rgba(247,103,193,.14);color:#F767C1;border-radius:9px;font-family:'Geist Mono',monospace;font-size:13px;font-weight:600">FM</span>
-          <div style="font-size:18px;font-weight:600">Family</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">Share subscriptions with your household, fix their problems from your phone, set limits for children.</div>
-        </div>
-      
-        <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
-          <span aria-hidden="true" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:rgba(251,213,9,.14);color:#FBD509;border-radius:9px;font-family:'Geist Mono',monospace;font-size:13px;font-weight:600">ms</span>
-          <div style="font-size:18px;font-weight:600">Widgets</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">Server health and your family on your Home and Lock Screen, keeping themselves up to date.</div>
-        </div>
-      
-        <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
-          <span aria-hidden="true" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:rgba(62,152,255,.14);color:#3E98FF;border-radius:9px;font-family:'Geist Mono',monospace;font-size:13px;font-weight:600">SR</span>
-          <div style="font-size:18px;font-weight:600">Search that forgives</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">“spiderman” finds Spider-Man, across channels, the guide, films and series.</div>
-        </div>
-      
-        <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
-          <span aria-hidden="true" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:rgba(82,205,134,.14);color:#52CD86;border-radius:9px;font-family:'Geist Mono',monospace;font-size:13px;font-weight:600">TV</span>
-          <div style="font-size:18px;font-weight:600">Apple TV in a minute</div>
-          <div style="font-size:15px;line-height:1.5;color:#979D97">Set it up from your iPhone. iCloud keeps your devices in step.</div>
-        </div>
-      
-    </div>
-  </section>
+<section id="widgets" data-shot="widgets">
+  <div class="copy">
+    <span class="eyebrow">Widgets</span>
+    <h2>Know it's working before you sit down.</h2>
+    <p>See if your provider is working without opening the app. Add the widget to your Home Screen on iPhone, iPad or Android.</p>
+  </div>
+</section>
 
-  <!-- Android TV, Fire TV, phones and tablets: Downloader codes for both APKs (they always fetch the newest version) -->
-  <section id="android" style="max-width:1200px;margin:0 auto;padding:30px 24px 90px">
-    <div class="card android-card" style="padding:48px;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
-      <div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:16px">
-        <span class="lbl" style="color:#52CD86">New · Android beta</span>
-        <h2 style="margin:0;font-size:40px;line-height:1.1;letter-spacing:-.02em;font-weight:700">On Android TV, Fire TV, phones and tablets.</h2>
-        <p style="margin:0;font-size:17px;line-height:1.55;color:#979D97">Install it with the free Downloader app. Open Downloader, type the code for your device, and press Go. Amaviro offers each new version by itself, so you only do this once.</p>
-        <ol style="margin:0;padding-left:20px;font-size:16px;line-height:1.7;color:#EDEBE5">
-          <li>Install <b>Downloader</b> by AFTVnews from your TV's or phone's app store.</li>
-          <li>Allow Downloader to install apps when your device asks.</li>
-          <li>Type the code below into Downloader and install Amaviro.</li>
-        </ol>
-      </div>
-      <div style="flex:1 1 420px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-        <div style="border:1px solid #2C322D;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:8px">
-          <span class="lbl">Most devices · 32-bit</span>
-          <span style="font-family:'Geist Mono',monospace;font-size:40px;font-weight:600;letter-spacing:.04em;color:#FBD509">4428276</span>
-          <span style="font-size:14px;line-height:1.5;color:#979D97">Fire TV Sticks and older boxes. Works on every device, so pick this if you're not sure.</span>
-          <a href="https://github.com/02023698/amaviro-site/releases/latest/download/Amaviro-armeabi.apk" style="font-size:14px;color:#EDEBE5">Or download the APK</a>
-        </div>
-        <div style="border:1px solid #2C322D;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:8px">
-          <span class="lbl">Newer devices · 64-bit</span>
-          <span style="font-family:'Geist Mono',monospace;font-size:40px;font-weight:600;letter-spacing:.04em;color:#52CD86">1860408</span>
-          <span style="font-size:14px;line-height:1.5;color:#979D97">Android phones and tablets, Google TV Streamer, Chromecast with Google TV, Fire TV Cube and recent Android TV boxes.</span>
-          <a href="https://github.com/02023698/amaviro-site/releases/latest/download/Amaviro-arm64.apk" style="font-size:14px;color:#EDEBE5">Or download the APK</a>
-        </div>
-      </div>
+<section id="devices" data-shot="devices">
+  <div class="copy">
+    <span class="eyebrow">Every Screen at Home</span>
+    <h2>Works on your phone and your TV.</h2>
+    <p>Apple or Android. Set up your TV from your phone in a minute.</p>
+    <div class="card tvset">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>Set Up Apple TV</b><span class="tag">On your TV</span></div>
+      <p class="hint">On your iPhone, open Amaviro and go to Settings › Your Providers › Set Up Apple TV. Type this code:</p>
+      <div class="tvcode mono">K7QR-M4TD-9XWP</div>
+      <p class="hint">Use the same Wi-Fi on both. The code lasts 5 minutes.</p>
     </div>
-  </section>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>Set Up Android TV or Fire TV</b><span class="tag">With Downloader</span></div>
+      <ol class="steps"><li>Install Amaviro with Downloader and your code below.</li><li>Open Amaviro on the TV and choose Set Up From Your Phone.</li><li>Scan the code with your phone.</li></ol>
+      <div class="row"><span>Most Devices · 32-bit</span><span><b class="mono" style="color:var(--g)">4428276</b> · <a class="apk" style="margin:0" href="https://github.com/02023698/amaviro-site/releases/latest/download/Amaviro-armeabi.apk">APK</a></span></div>
+      <div class="row"><span>Newer Devices · 64-bit</span><span><b class="mono" style="color:var(--g)">1860408</b> · <a class="apk" style="margin:0" href="https://github.com/02023698/amaviro-site/releases/latest/download/Amaviro-arm64.apk">APK</a></span></div>
+    </div>
+  </div>
+</section>
 
-  <!-- Privacy -->
-  <section style="max-width:1200px;margin:0 auto;padding:30px 24px 90px">
-    <div class="card privacy-card" style="padding:48px;display:flex;flex-wrap:wrap;gap:40px;align-items:center">
-      <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:16px">
-        <span class="lbl">Privacy</span>
-        <h2 style="margin:0;font-size:40px;line-height:1.1;letter-spacing:-.02em;font-weight:700">No accounts. No adverts. No analytics.</h2>
-        <p style="margin:0;font-size:17px;line-height:1.55;color:#979D97">Your provider logins stay on your devices, in the Keychain. Sync between your own devices goes through iCloud Keychain, encrypted end to end. Nobody at Amaviro can see what you watch.</p>
-        <a href="/privacy/" style="font-size:16px;color:#EDEBE5">Read the privacy policy</a>
-      </div>
-      <div class="privacy-tiles" style="flex:1 1 360px;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
-        <div style="border:1px solid #2C322D;padding:20px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'Geist Mono',monospace;font-size:30px;font-weight:600">0</span><span style="font-size:13px;color:#979D97">accounts to make</span></div>
-        <div style="border:1px solid #2C322D;padding:20px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'Geist Mono',monospace;font-size:30px;font-weight:600">0</span><span style="font-size:13px;color:#979D97">adverts</span></div>
-        <div style="border:1px solid #2C322D;padding:20px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'Geist Mono',monospace;font-size:30px;font-weight:600">0</span><span style="font-size:13px;color:#979D97">trackers</span></div>
-      </div>
-    </div>
-  </section>
+<section id="privacy" data-shot="privacy">
+  <div class="copy">
+    <span class="eyebrow">Privacy</span>
+    <h2>No accounts. No adverts. No tracking.</h2>
+    <p>Your logins stay locked on your own devices. Nobody at Amaviro can see them, or what you watch.</p>
+    <div class="card zeros"><div><b>0</b><span>Accounts to Make</span></div><div><b>0</b><span>Adverts</span></div><div><b>0</b><span>Trackers</span></div></div>
+  </div>
+</section>
 
-  <!-- Plus teaser -->
-  <section style="max-width:1200px;margin:0 auto;padding:30px 24px 90px;display:flex;flex-direction:column;gap:28px">
-    <div style="display:flex;flex-direction:column;gap:14px;max-width:720px">
-      <span class="lbl">Amaviro Plus</span>
-      <h2 style="margin:0;font-size:44px;line-height:1.08;letter-spacing:-.02em;font-weight:700">Watching is free. Plus is for the whole household.</h2>
-      <p style="margin:0;font-size:18px;line-height:1.55;color:#979D97">Live TV, the guide, films, series, sports and search are free. Plus adds Fix It, more than one provider, Multiview with four screens, Family and more.</p>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px">
-      <div class="card" style="padding:26px;display:flex;flex-direction:column;gap:8px">
-        <span class="lbl">Monthly</span>
-        <span style="font-size:34px;font-weight:700">£2.99<span style="font-size:16px;font-weight:400;color:#979D97"> a month</span></span>
-        <span style="font-size:14px;color:#979D97">£35.88 over a year</span>
-      </div>
-      <div class="card" style="padding:26px;display:flex;flex-direction:column;gap:8px;border-color:#EDEBE5">
-        <span style="display:flex;align-items:center;gap:10px"><span class="lbl">Annual</span><span style="font-family:'Geist Mono',monospace;font-size:11px;font-weight:600;background:#52CD86;color:#080B08;padding:3px 7px">SAVE 44%</span></span>
-        <span style="font-size:34px;font-weight:700">£19.99<span style="font-size:16px;font-weight:400;color:#979D97"> a year</span></span>
-        <span style="font-size:14px;color:#52CD86">£1.67 a month · 7 days free</span>
-      </div>
-      <div class="card" style="padding:26px;display:flex;flex-direction:column;gap:8px">
-        <span class="lbl">Lifetime</span>
-        <span style="font-size:34px;font-weight:700">£49.99<span style="font-size:16px;font-weight:400;color:#979D97"> once</span></span>
-        <span style="font-size:14px;color:#979D97">Every Plus feature, for good. Beta testers: £39.99 with your founders’ code.</span>
-      </div>
-    </div>
-    <a class="btn btn-primary" href="/plus/" style="align-self:flex-start">Compare Free and Plus</a>
-  </section>
+<section id="plus" data-shot="plus">
+  <div class="copy">
+    <span class="eyebrow">Amaviro Plus</span>
+    <h2>Watching is free. Plus adds more.</h2>
+    <div class="seg" role="tablist" aria-label="Billing" id="plans"></div>
+    <div class="card" id="planCard"></div>
+  </div>
+</section>
 
-  <!-- FAQ -->
-  <section style="max-width:1200px;margin:0 auto;padding:30px 24px 100px;display:flex;flex-wrap:wrap;gap:48px">
-    <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:14px">
-      <span class="lbl">Questions</span>
-      <h2 style="margin:0;font-size:40px;line-height:1.1;letter-spacing:-.02em;font-weight:700">Before you start</h2>
-      <a href="/support/" style="font-size:16px">More answers in Support</a>
+<section id="faq" data-shot="faq">
+  <div class="copy">
+    <span class="eyebrow">Questions</span>
+    <h2>Before You Start</h2>
+    <div class="card" style="padding:4px 18px">
+      <details open><summary>Does Amaviro come with channels?</summary><p>No. Amaviro is a player. You add the TV subscription you already have.</p></details>
+      <details><summary>Which devices does it work on?</summary><p>iPhone, iPad, Mac and Apple TV. Android phones, tablets, Android TV, Google TV and Fire TV.</p></details>
+      <details><summary>Is it free?</summary><p>Yes, watching is free. Plus adds Fix It, Multiview, Family and more. Buy it in the App Store or Google Play.</p></details>
+      <details><summary>Where are my logins kept?</summary><p>On your own devices, locked away. If you sync them, they're encrypted so only your devices can read them.</p></details>
     </div>
-    <div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column">
-      
-        <details style="border-top:1px solid #2C322D;padding:22px 0">
-          <summary style="cursor:pointer;font-size:19px;font-weight:600;list-style-position:outside">Does Amaviro come with channels?</summary>
-          <p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#979D97">No. Amaviro is a player. You add the subscription you already have from your TV provider: an Xtream login, an M3U playlist or a MAG portal.</p>
-        </details>
-      
-        <details style="border-top:1px solid #2C322D;padding:22px 0">
-          <summary style="cursor:pointer;font-size:19px;font-weight:600;list-style-position:outside">Which devices does it work on?</summary>
-          <p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#979D97">iPhone, iPad, Mac (Apple silicon) and Apple TV. Set up Apple TV from your iPhone in about a minute. On Android TV, Google TV, Fire TV, Android phones and tablets, install the beta with the Downloader app: code 1860408 for phones, tablets and newer TV devices, or 4428276, which works on every device.</p>
-        </details>
-      
-        <details style="border-top:1px solid #2C322D;padding:22px 0">
-          <summary style="cursor:pointer;font-size:19px;font-weight:600;list-style-position:outside">Is it free?</summary>
-          <p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#979D97">Watching is free: Live TV, the guide, films, series, sports and search. Amaviro Plus adds Fix It, more providers, Multiview with four screens, Family and more.</p>
-        </details>
-      
-        <details style="border-top:1px solid #2C322D;padding:22px 0">
-          <summary style="cursor:pointer;font-size:19px;font-weight:600;list-style-position:outside">Where are my logins kept?</summary>
-          <p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#979D97">On your devices, in the Keychain. If you turn on iCloud sync, they go through iCloud Keychain, encrypted end to end. Amaviro has no servers that see them.</p>
-        </details>
-      
-    </div>
-  </section>
+  </div>
+</section>
+</main>
+<footer>
+  <div style="max-width:560px">Amaviro is a video player. It doesn't include or sell any channels or streams, and isn't linked to any TV provider. The city, matches and servers here are just examples.</div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap"><a href="/privacy/">Privacy Policy</a><a href="/privacy/#terms">Terms of Use</a><a href="/features/">Features</a><a href="/support/">Support</a></div>
+</footer>
 
-  <!-- Footer -->
-  <footer style="border-top:1px solid #2C322D">
-    <div class="nav" style="max-width:1200px;margin:0 auto;padding:48px 24px;display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between">
-      <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:14px;max-width:420px">
-        <span style="font-size:20px;font-weight:700">Amaviro</span>
-        <p style="margin:0;font-size:14px;line-height:1.6;color:#979D97">Amaviro is a video player. It doesn't include, sell or host any channels, films, series or streams, and isn't connected with any TV provider.</p>
-        <p style="margin:0;font-size:13px;color:#979D97">© 2026 Ataur Rahman</p>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:56px">
-        <div style="display:flex;flex-direction:column;gap:12px">
-          <span class="lbl">Amaviro</span>
-          <a href="/features/">Features</a><a href="/plus/">Amaviro Plus</a><a href="/support/#beta">TestFlight Beta</a>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:12px">
-          <span class="lbl">Help</span>
-          <a href="/support/">Support</a><a href="/support/#setup">Setting up</a><a href="mailto:support@amaviro.app">Contact</a><a href="https://discord.gg/vtu5hDkdbZ">Discord</a>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:12px">
-          <span class="lbl">Legal</span>
-          <a href="/privacy/">Privacy Policy</a><a href="/privacy/#terms">Terms of Use</a><a href="/privacy/#acknowledgements">Acknowledgements</a>
-        </div>
-      </div>
-    </div>
-    <p style="max-width:1200px;margin:0 auto;padding:0 24px 40px;font-size:12px;line-height:1.6;color:#808781">Apple, Apple TV, iPhone, iPad and Mac are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Android, Android TV and Google TV are trademarks of Google LLC. Fire TV is a trademark of Amazon.com, Inc. or its affiliates. Downloader is an app by AFTVnews, not connected with Amaviro.</p>
-  </footer>
-</div>
-<script>
-// The feature tour: moves on every 7 seconds until a feature is picked. Panels restart their animation when shown.
-(() => {
-  const root = document.querySelector('.tour'); if (!root) return;
-  const tabs = [...root.querySelectorAll('.tour-tab')], panels = [...root.querySelectorAll('.tour-panel')];
-  // The line and device under the picture follow the feature shown (they stayed on the first one's).
-  const caption = root.querySelector('.tour-caption'), device = caption && caption.nextElementSibling;
-  let i = Math.max(0, tabs.findIndex(t => t.classList.contains('on'))), manual = false;
-  function show(k) {
-    i = k;
-    tabs.forEach((t, n) => { t.classList.toggle('on', n === k); t.setAttribute('aria-selected', String(n === k)); });
-    panels.forEach(p => { p.hidden = p.dataset.panel !== tabs[k].dataset.tab; });
-    const td = tabs[k].querySelector('.td');
-    if (caption && td) caption.textContent = td.textContent;
-    if (device && tabs[k].dataset.device) device.textContent = tabs[k].dataset.device;
-    const bar = tabs[k].querySelector('.tour-progress');
-    if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+<script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Cities: position for "nearest city", and the shape of the land (river, coast, hill) and how tall the centre is.
+const CITIES = [
+  { id: 'london', name: 'London', lat: 51.507, lon: -0.128, water: 'river', amp: 5, freq: 0.16, off: 2, tall: 1.6, core: [5, -3] },
+  { id: 'manchester', name: 'Manchester', lat: 53.48, lon: -2.24, water: 'riverV', amp: 3, freq: 0.2, off: -12, tall: 1.2, core: [-2, 0] },
+  { id: 'birmingham', name: 'Birmingham', lat: 52.486, lon: -1.89, water: 'canal', amp: 0, freq: 0, off: 6, tall: 1.0, core: [0, 0] },
+  { id: 'leeds', name: 'Leeds', lat: 53.8, lon: -1.55, water: 'river', amp: 2, freq: 0.12, off: 9, tall: 0.9, core: [0, -2] },
+  { id: 'liverpool', name: 'Liverpool', lat: 53.41, lon: -2.98, water: 'coastW', amp: 2, freq: 0.1, off: -10, tall: 1.0, core: [-5, 0] },
+  { id: 'newcastle', name: 'Newcastle', lat: 54.97, lon: -1.61, water: 'river', amp: 3, freq: 0.1, off: 8, tall: 0.8, core: [0, 1] },
+  { id: 'glasgow', name: 'Glasgow', lat: 55.86, lon: -4.25, water: 'river', amp: 1.5, freq: 0.08, off: 3, tall: 0.9, core: [2, -4] },
+  { id: 'edinburgh', name: 'Edinburgh', lat: 55.95, lon: -3.19, water: 'coastN', amp: 2, freq: 0.15, off: -14, tall: 0.6, core: [0, 2], hill: [-6, 5] },
+  { id: 'cardiff', name: 'Cardiff', lat: 51.48, lon: -3.18, water: 'coastS', amp: 3, freq: 0.12, off: 11, tall: 0.8, core: [0, -2] },
+  { id: 'bristol', name: 'Bristol', lat: 51.45, lon: -2.59, water: 'river', amp: 6, freq: 0.22, off: 4, tall: 0.8, core: [1, -2] },
+  { id: 'belfast', name: 'Belfast', lat: 54.6, lon: -5.93, water: 'coastE', amp: 2, freq: 0.1, off: 11, tall: 0.7, core: [2, 0] },
+  { id: 'nottingham', name: 'Nottingham', lat: 52.95, lon: -1.15, water: 'river', amp: 2, freq: 0.1, off: 12, tall: 0.7, core: [0, -3] }
+];
+const TEAMS = ['Harbour FC', 'Meridian United', 'Northgate Athletic', 'Lantern Rovers', 'Copperfield City', 'Skyline Wanderers', 'Foundry Town', 'Beacon Albion', 'Quayside United', 'Millbrook Athletic'];
+// Each city's real grounds: the shape of the stadium, roughly where it stands (km east, km north of the centre). Biggest first.
+const GROUNDS = {
+  london: [['emirates', -0.5, 5.5], ['tottenham', 1, 10], ['stamford', -4, -2.5], ['londonstadium', 9, 1], ['wembley', -9.5, 8.5]],
+  manchester: [['oldtrafford', -3.6, -1.3], ['etihad', 2.3, 0.6]],
+  birmingham: [['villapark', 1, 4], ['standrews', 2.2, -1.2]],
+  leeds: [['ellandroad', -2.5, -2]],
+  liverpool: [['anfield', 1.5, 3], ['bramley', -1, 2.6]],
+  newcastle: [['stjames', -0.5, 0.3]],
+  glasgow: [['celticpark', 3, -0.5], ['ibrox', -4, -0.8], ['hampden', 1, -3.5]],
+  edinburgh: [['murrayfield', -3.5, -0.5], ['tynecastle', -2.2, -1], ['easterroad', 2, 1]],
+  cardiff: [['principality', -0.3, -0.2], ['cardiffcity', -2.5, -1]],
+  bristol: [['ashtongate', -1.5, -1.5], ['memorial', 1, 3]],
+  belfast: [['windsorpark', -1.5, -1.5], ['theoval', 1.8, 0.5]],
+  nottingham: [['cityground', 1.5, -1.8], ['meadowlane', 1.2, -1]]
+};
+// How each ground is built. tiers: one number for a bowl, or [south, north, east, west] for four stands.
+const STY = {
+  emirates: { kind: 'bowl', tiers: 3, seats: [0xd8352f, 0xeeeeee], facade: 'silver' },
+  tottenham: { kind: 'rect', tiers: [4, 3, 3, 3], seats: [0x1d2756, 0xeeeeee], corners: true, facade: 'silver', tall: 1.1 },
+  stamford: { kind: 'rect', tiers: [2, 2, 2, 2], seats: [0x1f4fbf, 0x1f4fbf], corners: true },
+  londonstadium: { kind: 'bowl', tiers: 2, seats: [0x7a2635, 0x6cabdd], facade: 'silver', wideRoof: true },
+  wembley: { kind: 'bowl', tiers: 3, seats: [0xc8102e, 0xc8102e], facade: 'silver', arch: true, tall: 1.1 },
+  oldtrafford: { kind: 'rect', tiers: [3, 3, 3, 3], seats: [0xc8102e, 0xc8102e], corners: true, tall: 1.15, truss: true },
+  etihad: { kind: 'rect', tiers: [3, 3, 3, 3], seats: [0x6cabdd, 0x6cabdd], corners: true, masts: 12 },
+  anfield: { kind: 'rect', tiers: [4, 2, 3, 2], seats: [0xc8102e, 0xc8102e] },
+  bramley: { kind: 'rect', tiers: [3, 3, 3, 3], seats: [0x274488, 0x274488], corners: true, facade: 'brick' },
+  villapark: { kind: 'rect', tiers: [3, 2, 3, 2], seats: [0x670e36, 0x95bfe5], facade: 'brick' },
+  standrews: { kind: 'rect', tiers: [2, 2, 2, 2], seats: [0x1d3ba8, 0x1d3ba8], corners: true },
+  ellandroad: { kind: 'rect', tiers: [2, 2, 3, 2], seats: [0xf4c430, 0x1d3ba8], corners: true },
+  stjames: { kind: 'rect', tiers: [1, 4, 1, 4], seats: [0x222222, 0xeeeeee], corners: true, tall: 1.15 },
+  celticpark: { kind: 'bowl', tiers: 2, seats: [0x16a34a, 0xeeeeee], tall: 1.25 },
+  ibrox: { kind: 'rect', tiers: [2, 3, 2, 2], seats: [0x1b3f99, 0x1b3f99], corners: true, facade: 'brick' },
+  hampden: { kind: 'bowl', tiers: 1, seats: [0x2b3a66, 0x2b3a66], tall: 1.6 },
+  murrayfield: { kind: 'bowl', tiers: 2, seats: [0x5e6b7a, 0x2b4a8c], tall: 1.3 },
+  tynecastle: { kind: 'rect', tiers: [2, 2, 2, 2], seats: [0x7a1f2b, 0x7a1f2b], corners: true },
+  easterroad: { kind: 'rect', tiers: [2, 2, 2, 2], seats: [0x1f7a3a, 0xeeeeee], corners: true },
+  principality: { kind: 'rect', tiers: [3, 3, 3, 3], seats: [0xc8102e, 0xc8102e], corners: true, masts: 4, tall: 1.1 },
+  cardiffcity: { kind: 'rect', tiers: [2, 1, 2, 1], seats: [0x1d4ed8, 0x1d4ed8], corners: true },
+  ashtongate: { kind: 'rect', tiers: [2, 2, 2, 2], seats: [0xd7263d, 0xd7263d], corners: true },
+  memorial: { kind: 'rect', tiers: [1, 1, 1, 1], seats: [0x1d4ed8, 0xeeeeee] },
+  windsorpark: { kind: 'rect', tiers: [2, 2, 2, 2], seats: [0x0b6e3a, 0x1d4ed8], corners: true },
+  theoval: { kind: 'rect', tiers: [1, 1, 1, 1], seats: [0x0b6e3a, 0xc8102e] },
+  cityground: { kind: 'rect', tiers: [2, 1, 2, 2], seats: [0xc8102e, 0xc8102e] },
+  meadowlane: { kind: 'rect', tiers: [1, 1, 1, 1], seats: [0x222222, 0xeeeeee], corners: true }
+};
+const SERVERS = [
+  { host: 'tv1.example.net', line: 'Main Line', ping: 45 },
+  { host: 'cf.example.net', line: 'Main Line (backup)', ping: 62 },
+  { host: 'tv3.example.net', line: 'Line 2', ping: 58 }
+];
+
+
+// ---------- Renderer and camera (no dragging: the page's scroll moves the camera) ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x05080a, 120, 240);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 600);
+scene.add(new THREE.HemisphereLight(0x5a78a8, 0x0a0f0c, 0.55));
+const moon = new THREE.DirectionalLight(0x9db8ff, 0.7); moon.position.set(-40, 80, 30); scene.add(moon);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.7, 0.45, 0.32);
+composer.addPass(bloom); composer.addPass(new OutputPass());
+let viewW = 1, viewH = 1, offX = 0, offY = 0;
+function resize() {
+  const w = innerWidth, h = innerHeight, a = w / h, narrow = w <= 860;
+  viewH = a < 1 ? 64 / a : 70; viewW = viewH * a;
+  offX = narrow ? 0 : -viewW * 0.2; offY = narrow ? -viewH * 0.2 : 0;
+  renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2);
+}
+addEventListener('resize', resize);
+
+// ---------- Shared materials ----------
+function windowTexture(seed, rows) {
+  const c = document.createElement('canvas'); c.width = 32; c.height = 64;
+  const g = c.getContext('2d'), r = rng(seed);
+  g.fillStyle = '#0e141d'; g.fillRect(0, 0, 32, 64);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) {
+    const p = r();
+    g.fillStyle = p < 0.28 ? '#ffcf86' : p < 0.36 ? '#a9d8ff' : p < 0.38 ? '#7fe0a8' : '#151d28';
+    g.fillRect(2 + x * 8, 3 + y * 8, 4, 4);
   }
-  tabs.forEach((t, n) => t.addEventListener('click', () => { manual = true; root.classList.add('manual'); show(n); }));
-  setInterval(() => { if (!manual && !document.hidden) show((i + 1) % tabs.length); }, 7000);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, rows);
+  return t;
+}
+const roofMat = new THREE.MeshStandardMaterial({ color: 0x18212c, roughness: 0.9 });
+const sideMats = [1, 2, 5].map((rows, i) => { const t = windowTexture(11 + i, rows); return new THREE.MeshStandardMaterial({ color: 0x8090a8, map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.85 }); });
+const boxGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+const glow = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, blending: o < 1 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: o >= 1 });
+
+
+// ---------- Real grounds, in low-poly: striped pitch, stands in the club's colours, roofs, floodlights, masts and arches ----------
+const TEAM_COLOURS = { 'Harbour FC': 0x2f7fe0, 'Meridian United': 0xd8352f, 'Northgate Athletic': 0xe8b32c, 'Lantern Rovers': 0xf07a2a, 'Copperfield City': 0x7a5cf0, 'Skyline Wanderers': 0x22b3a6 };
+const pitchTex = (() => {
+  const c = document.createElement('canvas'); c.width = 480; c.height = 320; const g = c.getContext('2d');
+  for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#2f9450' : '#38a65c'; g.fillRect(i * 30, 0, 30, 320); }
+  g.strokeStyle = 'rgba(255,255,255,.92)'; g.lineWidth = 3; const L = 20, T = 16, W = 440, H = 288;
+  g.strokeRect(L, T, W, H); g.beginPath(); g.moveTo(240, T); g.lineTo(240, T + H); g.stroke();
+  g.beginPath(); g.arc(240, 160, 40, 0, 7); g.stroke();
+  for (const side of [0, 1]) {
+    const x0 = side ? L + W - 70 : L, x1 = side ? L + W - 24 : L;
+    g.strokeRect(x0, 160 - 88, 70, 176); g.strokeRect(x1, 160 - 40, 24, 80);
+    g.beginPath(); g.arc(side ? L + W - 47 : L + 47, 160, 40, side ? Math.PI * 0.62 : -Math.PI * 0.38, side ? Math.PI * 1.38 : Math.PI * 0.38); g.stroke();
+    g.fillStyle = '#fff'; g.fillRect(side ? L + W : L - 6, 160 - 16, 6, 32);
+  }
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(240, 160, 3, 0, 7); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 })();
-</script>
-<script>
-// The letter globe, as in the app: drag to spin.
-(() => { const o = {
-startGlobe() {
-    const HUES = 30, TURN = 40, CYCLE = 60;
-    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const noise = (i, salt) => { const v = Math.sin(i * 12.9898 + salt) * 43758.5453; return v - Math.floor(v); };
-    const makePoints = (n) => {
-      const ga = Math.PI * (3 - Math.sqrt(5)), P = new Float64Array(n * 5);
-      for (let i = 0; i < n; i++) {
-        const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(Math.max(0, 1 - y * y)), th = ga * i;
-        P.set([Math.cos(th) * r, y, Math.sin(th) * r, (y + 1) / 2, 0.8 + noise(i, 1) * 0.6], i * 5);
-      }
-      return P;
-    };
-    const hsv = (h, s, v) => {
-      const i = Math.floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
-      const c = [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6];
-      return 'rgb(' + c.map((x) => Math.round(x * 255)).join(',') + ')';
-    };
-    const sprites = [];
-    const drawSprites = () => {
-      for (let k = 0; k < HUES; k++) {
-        const c = sprites[k] || (sprites[k] = document.createElement('canvas')); c.width = c.height = 64;
-        const x = c.getContext('2d'); x.clearRect(0, 0, 64, 64);
-        x.font = "700 52px 'TASA Orbiter', system-ui, sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle';
-        x.fillStyle = hsv(k / HUES, 0.62, 0.95); x.fillText('A', 32, 35);
-      }
-    };
-    drawSprites();
-    if (document.fonts && document.fonts.load) document.fonts.load("700 52px 'TASA Orbiter'").then(drawSprites, () => {});
-
-    const g = this.g = { spin: 0, tilt: 0, vel: 0, rel: 0, spinRel: 0, drag: null, touch: null, hover: false, partT: -9,
-                         lastX: 0, lastT: 0, t: 0, prev: 0, el: null, cv: null, ctx: null, on: true, raf: 0, io: null, n: 0, P: null };
-    const now = () => performance.now() / 1000;
-    const spinAt = (t) => (g.drag || !g.vel) ? g.spin : g.spinRel + g.vel * 1.1 * (1 - Math.exp(-Math.max(0, t - g.rel) / 1.1));
-    const bind = (el) => {
-      g.el = el; g.cv = el.querySelector('canvas'); g.ctx = g.cv.getContext('2d');
-      const local = (e) => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-      el.addEventListener('pointerdown', (e) => {
-        const t = now(); g.spin = spinAt(t);
-        g.drag = { x: e.clientX, y: e.clientY, spin: g.spin, tilt: g.tilt, id: e.pointerId };
-        g.vel = 0; g.lastX = e.clientX; g.lastT = t; g.touch = local(e);
-        try { el.setPointerCapture(e.pointerId); } catch (_) {}
-        el.classList.add('drag');
-      });
-      el.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'mouse') { g.touch = local(e); g.hover = true; }
-        if (!g.drag || e.pointerId !== g.drag.id) return;
-        const r = el.clientWidth * 0.4, t = now();
-        g.spin = g.drag.spin + (e.clientX - g.drag.x) / r;
-        g.tilt = Math.min(0.6, Math.max(-0.6, g.drag.tilt - (e.clientY - g.drag.y) / r * 0.5));
-        g.touch = local(e);
-        const dt = t - g.lastT;
-        if (dt > 0.008) { g.vel = g.vel * 0.4 + 0.6 * (e.clientX - g.lastX) / r / dt; g.lastX = e.clientX; g.lastT = t; }
-      });
-      const end = () => {
-        if (!g.drag) return;
-        const t = now();
-        if (t - g.lastT > 0.1) g.vel = 0;                     // held still before letting go: no coast
-        g.vel = Math.max(-12, Math.min(12, g.vel));
-        g.drag = null; g.rel = t; g.spinRel = g.spin; g.partT = t;
-        el.classList.remove('drag');
-      };
-      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-      el.addEventListener('lostpointercapture', end);
-      el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !g.drag) { g.hover = false; g.partT = now(); } });
-      if ('IntersectionObserver' in window) {
-        if (g.io) g.io.disconnect();
-        g.io = new IntersectionObserver((es) => { g.on = es[0].isIntersecting; if (g.on) wake(); });
-        g.io.observe(el);
-      }
-    };
-    let order = null, X, Y, Z, S, H;
-    const frame = () => {
-      g.raf = 0;
-      const el = document.getElementById('globe');
-      if (!el) { g.raf = requestAnimationFrame(frame); return; }
-      if (el !== g.el) bind(el);
-      if (!g.on || document.hidden) { g.prev = 0; return; }   // paused; wake() restarts it
-      const tn = now();
-      if (!still && g.prev) g.t += Math.min(0.1, tn - g.prev); // own clock, so a pause doesn't jump
-      g.prev = tn;
-      // Canvas at the element's size and the screen's sharpness (at most 2x).
-      const w = el.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1), px = Math.round(w * dpr);
-      if (g.cv.width !== px) { g.cv.width = g.cv.height = px; }
-      const n = w < 300 ? 600 : 900;
-      if (g.n !== n) { g.n = n; g.P = makePoints(n); order = new Uint16Array(n); X = new Float32Array(n); Y = new Float32Array(n); Z = new Float32Array(n); S = new Float32Array(n); H = new Uint8Array(n); }
-      const ctx = g.ctx; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, w);
-      const R = w * 0.5, c = w / 2, P = g.P;          // a little larger than the app's, to fill the hero
-      const rot = 0.5 + g.t * 2 * Math.PI / TURN + spinAt(tn), tilt = -0.22 + g.tilt;
-      const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
-      const part = (g.drag || g.hover) ? 1 : Math.exp(-Math.max(0, tn - g.partT) / 0.35);
-      const reach = R * 0.55, push = g.touch ? part * R * 0.35 : 0;
-      const dot = Math.max(3, w * 1.25 / Math.sqrt(n) * 0.72), shift = (g.t / CYCLE) % 1;
-      for (let i = 0; i < n; i++) {
-        const o = i * 5, x = P[o] * cr + P[o + 2] * sr, z0 = -P[o] * sr + P[o + 2] * cr;
-        const y = P[o + 1] * ct - z0 * st, z = P[o + 1] * st + z0 * ct, pr = 1.15 / (1.6 - z * 0.35);
-        let sx = c + x * R * pr, sy = c - y * R * pr;
-        if (push > 0.5) {
-          const dx = sx - g.touch[0], dy = sy - g.touch[1], d = Math.sqrt(dx * dx + dy * dy);
-          if (d < reach && d > 0.5) { const k = 1 - d / reach, m = push * k * k * Math.max(0, z + 0.3); sx += dx / d * m; sy += dy / d * m; }
-        }
-        X[i] = sx; Y[i] = sy; Z[i] = z; S[i] = P[o + 4];
-        H[i] = Math.floor(((0.42 + P[o + 3] * 0.33 + shift) % 1) * HUES) % HUES;
-        order[i] = i;
-      }
-      order.sort((a, b) => Z[a] - Z[b]);                     // back to front
-      for (let j = 0; j < n; j++) {
-        const i = order[j], depth = (Z[i] + 1) / 2, side = dot * S[i] * (0.5 + depth * 0.8);
-        ctx.globalAlpha = 0.05 + depth * depth * 0.95;       // the back half fades to a haze
-        ctx.drawImage(sprites[H[i]], X[i] - side / 2, Y[i] - side / 2, side, side);
-      }
-      ctx.globalAlpha = 1;
-      g.raf = requestAnimationFrame(frame);
-    };
-    const wake = () => { if (!g.raf && g.on && !document.hidden) g.raf = requestAnimationFrame(frame); };
-    this.onVis = wake;
-    document.addEventListener('visibilitychange', wake);
-    g.raf = requestAnimationFrame(frame);
+const matCache = new Map();
+const seatMat = (hex, k) => { const key = hex + ':' + k; if (!matCache.has(key)) { const c = new THREE.Color(hex).multiplyScalar(k);
+  matCache.set(key, new THREE.MeshStandardMaterial({ color: c, emissive: c.clone().multiplyScalar(0.45), roughness: 0.7, flatShading: true })); } return matCache.get(key); };
+const concrete = new THREE.MeshStandardMaterial({ color: 0x2b323a, roughness: 0.9 });
+const roofMatS = new THREE.MeshStandardMaterial({ color: 0xc9ced6, roughness: 0.5, metalness: 0.3, transparent: true, opacity: 0.55, depthWrite: false });
+const brickMat = new THREE.MeshStandardMaterial({ color: 0x8a4630, emissive: 0x1a0a06, roughness: 0.95 });
+const silverMat = new THREE.MeshStandardMaterial({ color: 0xd9dee5, emissive: 0x2a2f36, roughness: 0.35, metalness: 0.5 });
+const whiteGlow = new THREE.MeshBasicMaterial({ color: 0xf4f6f8 });
+function ellipseRing(ai, bi, ao, bo, h) {
+  const sh = new THREE.Shape(); sh.absellipse(0, 0, ao, bo, 0, Math.PI * 2, false, 0);
+  const hole = new THREE.Path(); hole.absellipse(0, 0, ai, bi, 0, Math.PI * 2, true, 0); sh.holes.push(hole);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 36 }); g.rotateX(-Math.PI / 2); return g;
+}
+function buildStadium(grp, sp) {
+  const add = (geo, mat, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.y = ry; o.userData.own = mat.userData.own; grp.add(o); return o; };
+  const PX = 3.1, PZ = 2.05, c1 = sp.seats[0], c2 = sp.seats[1], tall = sp.tall || 1;
+  const facade = sp.facade === 'brick' ? brickMat : sp.facade === 'silver' ? silverMat : concrete;
+  const tierH = (i) => (0.35 + i * 0.5) * tall;
+  const pitchMat = new THREE.MeshBasicMaterial({ map: pitchTex }); pitchMat.userData.own = true;
+  const pitch = add(new THREE.PlaneGeometry(PX * 2, PZ * 2), pitchMat, 0, 0.1, 0); pitch.rotation.x = -Math.PI / 2;
+  const ledMat = new THREE.MeshBasicMaterial({ color: 0xfff6e0 }); ledMat.userData.own = true;
+  const leds = add(new THREE.BoxGeometry(1, 1, 1), ledMat, 0, -10, 0); leds.visible = false;
+  let top = 0, OX, OZ;
+  if (sp.kind === 'bowl') {
+    // An enclosed oval: rings of seats stepping up and out, a lit outer skin and a roof ring.
+    let a = PX * 1.42, b = PZ * 1.42;
+    for (let i = 0; i < sp.tiers; i++) { const h = tierH(i); add(ellipseRing(a, b, a + 0.55, b + 0.55, h), seatMat(i % 2 ? c2 : c1, i === 1 ? 0.75 : 1), 0, 0, 0); a += 0.5; b += 0.5; top = h; }
+    OX = a + 0.2; OZ = b + 0.2;
+    add(ellipseRing(OX - 0.14, OZ - 0.14, OX, OZ, top + 0.15), facade, 0, 0, 0);
+    add(ellipseRing(OX - 0.15, OZ - 0.15, OX + 0.02, OZ + 0.02, 0.14), seatMat(c1, 1.3), 0, top * 0.8, 0);
+    const inA = sp.wideRoof ? PX * 1.15 : PX * 1.3, inB = sp.wideRoof ? PZ * 1.2 : PZ * 1.35;
+    add(ellipseRing(inA, inB, OX + 0.12, OZ + 0.12, 0.08), roofMatS, 0, top + 0.2, 0);
+    add(ellipseRing(inA, inB, inA + 0.1, inB + 0.1, 0.08), ledMat, 0, top + 0.17, 0);
+  } else {
+    // Four stands, each with its own number of tiers, a roof over it and floodlights along its front edge.
+    const sides = [[0, PZ + 0.25, 0, PX * 2 + 0.3], [0, -PZ - 0.25, Math.PI, PX * 2 + 0.3], [PX + 0.25, 0, -Math.PI / 2, PZ * 2 + 0.3], [-PX - 0.25, 0, Math.PI / 2, PZ * 2 + 0.3]];
+    const tiers = Array.isArray(sp.tiers) ? sp.tiers : [sp.tiers, sp.tiers, sp.tiers, sp.tiers];
+    let maxN = 0;
+    sides.forEach(([sx, sz, ry, len], k) => {
+      const n = tiers[k], out = new THREE.Vector3(Math.sign(sx), 0, Math.sign(sz)); maxN = Math.max(maxN, n);
+      for (let i = 0; i < n; i++) { const h = tierH(i), off = 0.25 + i * 0.5;
+        add(new THREE.BoxGeometry(len + i * 0.9, h, 0.5).translate(0, h / 2, 0), seatMat(i % 2 ? c2 : c1, i === 1 ? 0.75 : 1), sx + out.x * off, 0, sz + out.z * off, ry); }
+      const sideTop = tierH(n - 1), back = 0.25 + n * 0.5 + 0.05, depth = n * 0.5 + 0.45;
+      top = Math.max(top, sideTop);
+      add(new THREE.BoxGeometry(len + n * 0.9, sideTop + 0.1, 0.12).translate(0, (sideTop + 0.1) / 2, 0), facade, sx + out.x * back, 0, sz + out.z * back, ry);
+      add(new THREE.BoxGeometry(len + n * 0.9 + 0.02, 0.12, 0.14), seatMat(c1, 1.3), sx + out.x * back, sideTop * 0.8, sz + out.z * back, ry);
+      add(new THREE.BoxGeometry(len + n * 0.9, 0.08, depth), roofMatS, sx + out.x * (back - depth / 2 + 0.1), sideTop + 0.25, sz + out.z * (back - depth / 2 + 0.1), ry);
+      add(new THREE.BoxGeometry(len + 0.2, 0.08, 0.1), ledMat, sx + out.x * (back - depth + 0.15), sideTop + 0.22, sz + out.z * (back - depth + 0.15), ry);
+      if (sp.truss) add(new THREE.BoxGeometry(len + n * 0.9, 0.18, 0.08), concrete, sx + out.x * (back - depth / 2), sideTop + 0.42, sz + out.z * (back - depth / 2), ry);
+    });
+    OX = PX + 0.25 + maxN * 0.5 + 0.1; OZ = PZ + 0.25 + maxN * 0.5 + 0.1;
+    if (sp.corners) for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const h = Math.min(tierH(Math.min(tiers[a > 0 ? 2 : 3], tiers[b > 0 ? 0 : 1]) - 1), top);
+      add(new THREE.BoxGeometry(OX - PX - 0.2, h, OZ - PZ - 0.2).translate(0, h / 2, 0), seatMat(c1, 0.6), a * (PX + (OX - PX) / 2 + 0.1), 0, b * (PZ + (OZ - PZ) / 2 + 0.1));
+    }
+    const screen = new THREE.MeshBasicMaterial({ color: 0x9fd3ff });
+    add(new THREE.BoxGeometry(0.9, 0.45, 0.06), screen, PX + 0.6, top + 0.6, PZ + 0.6, Math.PI / 4);
   }
-}; o.startGlobe(); })();
+  // Masts: four tall corner masts (Cardiff), or a ring of them (Manchester's east side).
+  if (sp.masts) for (let i = 0; i < sp.masts; i++) {
+    const ang = sp.masts === 4 ? Math.PI / 4 + i * Math.PI / 2 : i / sp.masts * Math.PI * 2, rx = OX + 0.4, rz = OZ + 0.4;
+    const mx = sp.masts === 4 ? Math.sign(Math.cos(ang)) * rx : Math.cos(ang) * rx, mz = sp.masts === 4 ? Math.sign(Math.sin(ang)) * rz : Math.sin(ang) * rz;
+    const h = top + (sp.masts === 4 ? 4.5 : 2.2);
+    add(new THREE.CylinderGeometry(0.06, 0.12, h, 6).translate(0, h / 2, 0), silverMat, mx, 0, mz);
+    add(new THREE.SphereGeometry(0.12, 6, 4), whiteGlow, mx, h, mz);
+  }
+  // A great white arch over the bowl (Wembley).
+  if (sp.arch) {
+    const L = OX + 1.2, curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-L, 0, -0.6), new THREE.Vector3(0, 19, 0), new THREE.Vector3(L, 0, 0.6));
+    add(new THREE.TubeGeometry(curve, 48, 0.16, 6), whiteGlow, 0, 0, 0);
+  }
+  const beam = add(new THREE.CylinderGeometry(PX * 0.9, PX * 1.15, 10, 4, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false }), 0, 7.3, 0, Math.PI / 4);
+  beam.scale.z = PZ / PX;
+  return { pitch, beam, leds };
+}
+
+
+// ---------- State ----------
+const carCol = new THREE.Color(); let bandAng = 0.26;
+let world = null, labels = [], arcs = [], famArcs = [], matches = [], servers = [], cars = null, carData = [], streamDots = null, famDots = null, homes = [];
+let currentCity = null, billboard = null, hub = null, family = [];
+const G = 24, S = 2;
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+
+function isWater(cfg, x, z) {
+  const w = cfg.water;
+  if (w === 'river') return Math.abs(z - (cfg.off + cfg.amp * Math.sin(x * cfg.freq))) < 1.6;
+  if (w === 'riverV') return Math.abs(x - (cfg.off + cfg.amp * Math.sin(z * cfg.freq))) < 1.3;
+  if (w === 'canal') return (Math.abs(z - cfg.off) < 0.6 && x < 10) || (Math.abs(x + 7) < 0.6 && z > cfg.off);
+  if (w === 'coastW') return x < cfg.off + cfg.amp * Math.sin(z * cfg.freq);
+  if (w === 'coastN') return z < cfg.off + cfg.amp * Math.sin(x * cfg.freq);
+  if (w === 'coastS') return z > cfg.off + cfg.amp * Math.sin(x * cfg.freq);
+  if (w === 'coastE') return x > cfg.off + cfg.amp * Math.sin(z * cfg.freq);
+  return false;
+}
+
+
+// ---------- Build a city ----------
+function buildCity(cfg) {
+  if (world) { scene.remove(world); world.traverse((o) => { if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose(); if (o.material && o.userData.own) o.material.dispose(); }); }
+  for (const l of labels) l.el.remove();
+  world = new THREE.Group(); labels = []; arcs = []; famArcs = []; homes = [];
+  scene.add(world);
+  const r = rng(hash(cfg.id)), N = G * 2 + 1;
+  const type = [];
+  for (let i = 0; i < N; i++) { type[i] = []; for (let j = 0; j < N; j++) {
+    const x = i - G, z = j - G, main = x % 6 === 0 || z % 6 === 0, minor = (x % 3 === 0 || z % 3 === 0) && r() < 0.5;
+    const water = isWater(cfg, x, z), d = Math.hypot(x, z);
+    type[i][j] = water ? (main && (x % 12 === 0 || z % 12 === 0) ? 'bridge' : 'water') : main ? 'road' : minor ? 'lane' : d > G - 1 ? 'edge' : r() < 0.06 ? 'park' : 'block';
+  } }
+  // Stadiums and servers: on land, spread out, clearing the blocks around them.
+  const spots = [];
+  const place = (n, dmin, dmax, sep, cr = 1) => { const out = []; let tries = 0;
+    while (out.length < n && tries++ < 4000) {
+      const x = Math.round((r() * 2 - 1) * dmax), z = Math.round((r() * 2 - 1) * dmax), d = Math.hypot(x, z);
+      if (d < dmin || d > dmax) continue;
+      let ok = true; for (let a = -cr - 1; a <= cr + 1 && ok; a++) for (let b = -cr - 1; b <= cr + 1; b++) { const t = type[x + a + G]?.[z + b + G]; if (t === 'water' || t === 'bridge' || t === undefined) { ok = false; break; } }
+      if (ok && spots.every((p) => Math.hypot(p[0] - x, p[1] - z) > sep)) { out.push([x, z]); spots.push([x, z]); for (let a = -cr; a <= cr; a++) for (let b = -cr; b <= cr; b++) type[x + a + G][z + b + G] = 'site'; }
+    } return out; };
+  const land = (x, z, cr) => { for (let a = -cr - 1; a <= cr + 1; a++) for (let b = -cr - 1; b <= cr + 1; b++) { const t = type[x + a + G]?.[z + b + G];
+    if (t === 'water' || t === 'bridge' || t === 'site' || t === undefined || (cfg.hill && Math.hypot(x + a - cfg.hill[0], z + b - cfg.hill[1]) < 4)) return false; } return true; };
+  const gl = GROUNDS[cfg.id] || [], maxKm = Math.max(1, ...gl.map(([, e, n]) => Math.hypot(e, n))), K = Math.min(3, 16 / maxKm);
+  const stadiumSpots = [];
+  for (const [key, e, n] of gl) {
+    let x = Math.round(e * K), z = Math.round(-n * K), tries = 0;
+    while (tries++ < 60 && (!land(x, z, 3) || spots.some((p) => Math.hypot(p[0] - x, p[1] - z) < 8))) {
+      const near = spots.find((p) => Math.hypot(p[0] - x, p[1] - z) < 8);
+      if (near) { const d = Math.hypot(x - near[0], z - near[1]) || 1; x += Math.round((x - near[0]) / d * 2) || 1; z += Math.round((z - near[1]) / d * 2); }
+      else { x += x > 0 ? -1 : x < 0 ? 1 : (tries % 2 ? 1 : -1); z += z > 0 ? -1 : z < 0 ? 1 : 0; }
+      x = Math.max(-18, Math.min(18, x)); z = Math.max(-18, Math.min(18, z));
+    }
+    if (tries > 60) continue;
+    stadiumSpots.push([x, z, STY[key]]); spots.push([x, z]);
+    for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) type[x + a + G][z + b + G] = 'site';
+  }
+  const serverSpots = place(3, 5, 19, 7), billboardSpot = place(1, 2, 14, 12, 1);
+
+  // Ground texture: roads, lanes, water, parks.
+  const px = 16, cv = document.createElement('canvas'); cv.width = cv.height = N * px;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#0b100e'; g.fillRect(0, 0, cv.width, cv.height);
+  const col = { road: '#2a3631', lane: '#151c19', water: '#123c6a', bridge: '#3a4842', park: '#143a22', edge: '#0d1311', block: '#0e1411', site: '#121a16' };
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { g.fillStyle = col[type[i][j]]; g.fillRect(i * px, j * px, px, px); }
+  g.strokeStyle = 'rgba(255,214,140,.22)'; g.lineWidth = 1; g.setLineDash([4, 6]);
+  for (let k = -G; k <= G; k += 6) { const p = (k + G) * px + px / 2; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, cv.height); g.moveTo(0, p); g.lineTo(cv.width, p); g.stroke(); }
+  const gt = new THREE.CanvasTexture(cv); gt.colorSpace = THREE.SRGBColorSpace; gt.anisotropy = 4;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(N * S, N * S), new THREE.MeshStandardMaterial({ map: gt, emissive: 0xffffff, emissiveMap: gt, emissiveIntensity: 0.6, roughness: 1 }));
+  ground.material.userData.own = true; ground.userData.own = true;
+  ground.rotation.x = -Math.PI / 2; world.add(ground);
+  // A soft table edge, like a game board.
+  const base = new THREE.Mesh(new THREE.BoxGeometry(N * S + 2, 3, N * S + 2), new THREE.MeshStandardMaterial({ color: 0x0a0f0d, roughness: 1 }));
+  base.position.y = -1.52; world.add(base);
+  if (cfg.hill) { const h = new THREE.Mesh(new THREE.ConeGeometry(7, 5, 7), new THREE.MeshStandardMaterial({ color: 0x14201a, flatShading: true })); h.position.set(cfg.hill[0] * S, 0, cfg.hill[1] * S); h.geometry.translate(0, 2.5, 0); world.add(h); }
+
+  // Buildings: three instanced meshes by height, so windows keep their size.
+  const lists = [[], [], []], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), tint = new THREE.Color();
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const t = type[i][j]; if (t !== 'block' && t !== 'edge') continue;
+    const x = i - G, z = j - G;
+    if (cfg.hill && Math.hypot(x - cfg.hill[0], z - cfg.hill[1]) < 3.4) continue;
+    if (t === 'edge' && r() < 0.6) continue;
+    const d = Math.hypot(x - cfg.core[0], z - cfg.core[1]);
+    let h = 0.7 + r() * 1.6 + Math.pow(Math.max(0, 11 - d), 1.7) * 0.09 * cfg.tall * (0.4 + r());
+    if (t === 'edge') h *= 0.5;
+    const k = h < 2.6 ? 0 : h < 7 ? 1 : 2, w = S * (0.55 + r() * 0.3), dd = S * (0.55 + r() * 0.3);
+    lists[k].push({ x: x * S, z: z * S, w, d: dd, h });
+    if (h > 3 && r() < 0.12) homes.push(new THREE.Vector3(x * S, h, z * S));
+  }
+  const allBuildings = lists.flat();
+  lists.forEach((L, k) => {
+    if (!L.length) return;
+    const mesh = new THREE.InstancedMesh(boxGeo, [sideMats[k], sideMats[k], roofMat, roofMat, sideMats[k], sideMats[k]], L.length);
+    L.forEach((b, n) => { m4.compose(new THREE.Vector3(b.x, 0, b.z), q, new THREE.Vector3(b.w, b.h, b.d)); mesh.setMatrixAt(n, m4); mesh.setColorAt(n, tint.setHSL(0.6, 0.1, 0.55 + r() * 0.45)); });
+    world.add(mesh);
+  });
+
+
+  // Stadiums.
+  const shuffled = [...TEAMS].sort(() => r() - 0.5);
+  matches = stadiumSpots.map(([x, z, spec], n) => {
+    const grp = new THREE.Group(); grp.position.set(x * S, 0, z * S); world.add(grp);
+    const { pitch, beam, leds } = buildStadium(grp, spec); grp.scale.setScalar(1.3);
+    const live = n < 2;
+    const m = { kind: 'match', grp, pitch, beam, leds, home: shuffled[(n * 2) % TEAMS.length], away: shuffled[(n * 2 + 1) % TEAMS.length], hs: live ? (n === 0 ? 1 : 0) : 0, as: live ? 1 : 0,
+      min: n === 0 ? 63 : 12, live, kickoff: '21:00', channel: 'NorthSport ' + (n + 1), comp: ['Premier League', 'Premier League', 'Championship', 'Cup', 'Women\u2019s Super League'][n] || 'League', pos: new THREE.Vector3(x * S, 4, z * S), flash: 0 };
+    if (n === 0) addLabel({ pos: m.pos, section: 'sports', html: () => `${esc(m.home.split(' ')[0])} <i>${m.hs}–${m.as}</i> ${esc(m.away.split(' ')[0])} <span class="tag live">${m.min}'</span>` }); return m;
+  });
+
+
+  // Provider servers: masts with a beacon whose colour is their health.
+  servers = serverSpots.map(([x, z], n) => {
+    const s = { kind: 'server', ...SERVERS[n], state: 'ok', ping: SERVERS[n].ping };
+    const grp = new THREE.Group(); grp.position.set(x * S, 0, z * S); world.add(grp);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.55, 9, 6), new THREE.MeshStandardMaterial({ color: 0x3a4652, flatShading: true })); mast.position.y = 4.5; grp.add(mast);
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 6), new THREE.MeshStandardMaterial({ color: 0x1b2420, flatShading: true })); pad.position.y = 0.2; grp.add(pad);
+    s.beacon = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8), glow(0x52cd86)); s.beacon.position.y = 9.4; grp.add(s.beacon);
+    // a soft halo that swells out of the beacon and fades, over and over
+    s.pulse = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), glow(0x52cd86, 0.5)); s.pulse.material.depthWrite = false; s.pulse.position.y = 9.4; grp.add(s.pulse);
+    s.ring = new THREE.Mesh(new THREE.RingGeometry(2.6, 2.85, 32), glow(0x52cd86, 0.5)); s.ring.rotation.x = -Math.PI / 2; s.ring.position.y = 0.45; grp.add(s.ring);
+        s.pos = new THREE.Vector3(x * S, 9.4, z * S); addLabel({ pos: s.pos, section: 'fixit', html: () => `<span class="dot" style="background:${s.state === 'down' ? '#FF4945' : s.state === 'moved' ? '#F5C542' : '#52CD86'}"></span>${s.host} <i>${s.state === 'down' ? 'not answering' : s.state === 'moved' ? 'streams moved' : s.ping + ' ms'}</i>` }); return s;
+  });
+
+
+  // Traffic: little lights on the main roads.
+  carData = []; const nCars = 220;
+  cars = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), glow(0xffffff), nCars);
+  for (let n = 0; n < nCars; n++) {
+    const alongX = r() < 0.5, lane = (Math.round((r() * 2 - 1) * G / 6) * 6) * S + (r() < 0.5 ? -0.35 : 0.35);
+    carData.push({ alongX, lane, p: (r() * 2 - 1) * G * S, v: (0.8 + r() * 1.4) * (r() < 0.5 ? -1 : 1) * 3 });
+    cars.setColorAt(n, bandCur[0]);
+  }
+  cars.frustumCulled = false; world.add(cars);
+
+
+  // The screen tower: a tall building near the centre with a four-way Multiview screen on its roof.
+  if (billboardSpot.length) {
+    const [bx, bz] = billboardSpot[0], grp = new THREE.Group(); grp.position.set(bx * S, 0, bz * S); world.add(grp);
+    const tower = new THREE.Mesh(boxGeo, [sideMats[2], sideMats[2], roofMat, roofMat, sideMats[2], sideMats[2]]); tower.scale.set(2.6, 11, 2.6); grp.add(tower);
+    const scr = new THREE.Group(); scr.position.y = 13.3; scr.rotation.y = Math.PI / 4; grp.add(scr);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(5, 3.4, 0.25), new THREE.MeshStandardMaterial({ color: 0x0b0f12 })); scr.add(frame);
+    const tints = [0xffffff, 0xd9e8ff, 0xfff0d6, 0xe0ffe9];
+    tints.forEach((c, i) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.5), new THREE.MeshBasicMaterial({ map: pitchTex, color: c })); p.userData.own = true;
+      p.position.set(i % 2 ? 1.2 : -1.2, i < 2 ? 0.8 : -0.8, 0.14); scr.add(p); });
+    const legs = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 0.2), concrete); legs.position.y = 12; grp.add(legs);
+    billboard = new THREE.Vector3(bx * S, 13.3, bz * S);
+    addLabel({ pos: billboard, section: 'watch', html: () => 'Multiview <i>4 screens</i>' });
+  }
+  // Your home and your family's devices: one building, four around it, joined by soft cream arcs.
+  const tall = allBuildings.filter((b) => b.h > 1.4).sort((a, b) => Math.hypot(a.x - 14, a.z - 14) - Math.hypot(b.x - 14, b.z - 14));
+  hub = tall[0] ? new THREE.Vector3(tall[0].x, tall[0].h, tall[0].z) : new THREE.Vector3(14, 2, 14);
+  family = tall.slice(1).filter((b) => Math.hypot(b.x - hub.x, b.z - hub.z) > 4).slice(0, 4).map((b) => new THREE.Vector3(b.x, b.h, b.z));
+  for (const p of [hub, ...family]) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 24), glow(p === hub ? 0x52cd86 : 0xedebe5, 0.9)); ring.material.userData.own = true; ring.userData.own = true; ring.userData.fam = true;
+    ring.rotation.x = -Math.PI / 2; ring.position.copy(p).y += 0.1; world.add(ring);
+  }
+  famArcs = family.map((to) => { const mid = hub.clone().lerp(to, 0.5); mid.y += 5; const curve = new THREE.QuadraticBezierCurve3(hub, mid, to);
+    const line = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.07, 5), glow(0xedebe5, 0.5)); line.material.userData.own = true; line.userData.own = true; line.userData.fam = true; world.add(line); return { curve, line }; });
+  famDots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.28, 8, 6), glow(0xffffff), famArcs.length * 3); famDots.frustumCulled = false; famDots.userData.fam = true; world.add(famDots);
+  addLabel({ pos: hub, section: 'family', html: () => '<span class="dot" style="background:#52CD86"></span>Your Home <i>4 devices</i>' });
+  addLabel({ pos: hub, section: 'devices', html: () => '<span class="dot" style="background:#52CD86"></span>Your Home' });
+  buildWidgets();
+
+  rebuildArcs();
+  $('cityName').textContent = cfg.name; $('heroCity').textContent = cfg.name;
+  renderCities();
+  renderMatch(); renderFix();
+}
+
+// ---------- Widgets in the city: Server Health rises from the provider's mast, Family from your home ----------
+let widgets = [];
+function widgetPanel(pw, ph, wu, hu, draw) {
+  const c = document.createElement('canvas'); c.width = pw; c.height = ph; const g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); mat.color.setScalar(0.62); mat.userData.own = true;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(wu, hu).translate(0, hu / 2, 0), mat); mesh.userData.own = true; mesh.renderOrder = 5;
+  return { mesh, tex, redraw: () => { g.clearRect(0, 0, pw, ph); draw(g, pw, ph); tex.needsUpdate = true; } };
+}
+// panel scale that keeps the Server Health card ~17% of the screen width (40% on phones) at any zoom
+function widgetScale(zoom) { const tgt = innerWidth < 700 ? innerWidth * 0.4 : Math.min(280, Math.max(170, innerWidth * 0.17)); return tgt / (9 * innerHeight * zoom / viewH); }
+const F = (w, px, fam) => `${w} ${px}px ${fam === 'm' ? "'Geist Mono', monospace" : "'TASA Orbiter', system-ui, sans-serif"}`;
+function glass(g, x, y, w, h, r, stroke) {
+  g.beginPath(); g.roundRect(x, y, w, h, r);
+  const grad = g.createLinearGradient(0, y, 0, y + h); grad.addColorStop(0, 'rgba(26,36,31,0.94)'); grad.addColorStop(1, 'rgba(10,15,12,0.94)');
+  g.fillStyle = grad; g.fill(); g.lineWidth = 4; g.strokeStyle = stroke; g.stroke();
+}
+function buildWidgets() {
+  widgets = [];
+  const make = (anchor, lift, panel) => {
+    const holder = new THREE.Group(); holder.position.copy(anchor); world.add(holder);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 6).translate(0, 0.5, 0), glow(0x52cd86, 0.8)); beam.material.userData.own = true; beam.userData.own = true; holder.add(beam);
+    const base = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.9, 24), glow(0x52cd86, 0.7)); base.material.userData.own = true; base.userData.own = true; base.rotation.x = -Math.PI / 2; base.position.y = 0.15; holder.add(base);
+    holder.add(panel.mesh); panel.redraw();
+    widgets.push({ holder, beam, base, panel, lift, vis: 0 });
+  };
+  // one simple card, like the Server Health widget on a Home Screen: the line's name, its speed, and whether it's fine
+  if (servers[0]) make(servers[0].pos.clone().setY(9.6), 6, widgetPanel(512, 512, 9, 9, (g, w, h) => {
+    const main = servers[0], ok = servers.filter((sv) => sv.state === 'ok').length;
+    glass(g, 6, 6, w - 12, h - 12, 72, 'rgba(82,205,134,0.45)');
+    g.fillStyle = '#52CD86'; g.beginPath(); g.arc(62, 78, 13, 0, 7); g.fill();
+    g.fillStyle = '#C7CCC6'; g.font = F(600, 36); g.fillText('Main Line', 92, 91);
+    g.fillStyle = '#BDBBB5'; g.font = F(700, 150); g.fillText(String(main.ping), 44, 300);
+    const nw = g.measureText(String(main.ping)).width; g.fillStyle = '#A3A9A2'; g.font = F(600, 48); g.fillText('ms', 44 + nw + 14, 300);
+    g.fillStyle = '#52CD86'; g.font = F(600, 40); g.fillText('Online', 44, 370);
+    g.fillStyle = '#A3A9A2'; g.font = F(500, 30, 'm'); g.fillText(`${ok} of ${servers.length} servers fine`, 44, 452);
+  }));
+}
+document.fonts && document.fonts.ready.then(() => widgets.forEach((wd) => wd.panel.redraw()));
+setInterval(() => { if (active === 'widgets' && !document.hidden) widgets[0] && widgets[0].panel.redraw(); }, 2000);
+
+// ---------- Streams: arcs of light from the provider's servers to homes and grounds ----------
+function source(s) { return s.state === 'moved' ? servers.find((x) => x !== s && x.state === 'ok') || s : s; }
+function rebuildArcs() {
+  for (const a of arcs) { world.remove(a.line); a.line.geometry.dispose(); a.line.material.dispose(); }
+  if (streamDots) { world.remove(streamDots); streamDots.geometry.dispose(); }
+  arcs = [];
+  const dests = [...matches.filter((m) => m.live).map((m) => m.pos), ...homes.slice(0, 14)];
+  dests.forEach((to, n) => {
+    const own = servers[n % servers.length]; if (!own) return; const from = source(own);
+    const mid = from.pos.clone().lerp(to, 0.5); mid.y += 8 + from.pos.distanceTo(to) * 0.18;
+    const curve = new THREE.QuadraticBezierCurve3(from.pos, mid, to);
+    const line = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.07, 5, false), glow(own.state === 'down' ? 0xff4945 : 0x52cd86, 0.45));
+    world.add(line); arcs.push({ curve, line, own, speed: 0.12 + (n % 5) * 0.02 });
+  });
+  streamDots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.34, 8, 6), glow(0xb9f5d2), Math.max(1, arcs.length * 4));
+  streamDots.count = arcs.length * 4; streamDots.frustumCulled = false; world.add(streamDots);
+}
+
+// ---------- Labels: only the one for the section on screen ----------
+function addLabel(l) { l.el = document.createElement('div'); l.el.className = l.cls || 'lbl'; $('labels').append(l.el); labels.push(l); }
+const v3 = new THREE.Vector3(); let firstWdgH = 160;
+function placeLabels() {
+  for (const l of labels) {
+    const on = l.section === active && camSettled > 0.6;
+    if (!on) { if (l.shown) { l.el.style.display = 'none'; l.shown = false; } continue; }
+    const html = l.html(); if (html !== l.last) { l.el.innerHTML = html; l.last = html; }
+    v3.copy(l.pos); v3.y += l.lift ?? 1.6; v3.project(cam);
+    l.el.style.display = 'flex'; l.shown = true;
+    let px = (v3.x + 1) / 2 * innerWidth, py = (1 - v3.y) / 2 * innerHeight - (l.cls ? 38 : 0);
+    if (l.cls) { const w = l.el.offsetWidth, h = l.el.offsetHeight;
+      if (innerWidth <= 860) { px = innerWidth / 2; py = 76 + h + (l.slot ? firstWdgH + 10 : 0); if (!l.slot) firstWdgH = h; } // phones: stacked, one under the other
+      else { py = Math.max(py, h + 84); px = Math.min(Math.max(px, w / 2 + 12), innerWidth - w / 2 - 12); } }
+    l.el.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`;
+  }
+}
+
+// ---------- Camera shots, one per section ----------
+const BASE_AZ = Math.PI / 4;
+const mid = (a, b) => a.clone().lerp(b, 0.5);
+const SHOTS = {
+  hero: () => ({ t: new THREE.Vector3(0, 0, 0), zoom: 1.05, az: BASE_AZ, drift: true }),
+  sports: () => ({ t: matches[0] ? matches[0].pos.clone().setY(1) : new THREE.Vector3(), zoom: 3.4, az: BASE_AZ - 0.35 }),
+  fixit: () => { const a = servers[2] || servers[0], b = servers[1] || a; if (!a) return SHOTS.hero(); const d = a.pos.distanceTo(b.pos); return { t: mid(a.pos, b.pos).setY(4), zoom: Math.min(2.2, Math.max(0.9, 38 / (d + 12))), az: BASE_AZ + 0.3 }; },
+  watch: () => ({ t: billboard ? billboard.clone().setY(9) : new THREE.Vector3(), zoom: 3, az: BASE_AZ }),
+  family: () => ({ t: hub ? hub.clone().setY(1) : new THREE.Vector3(), zoom: 2.5, az: BASE_AZ - 0.55 }),
+  widgets: () => { const a = servers[0] ? servers[0].pos : (hub || new THREE.Vector3()), zoom = 1.5; return { t: a.clone().setY(12 + 4.5 * widgetScale(zoom)), zoom, az: BASE_AZ + 0.15 }; },
+  devices: () => ({ t: hub ? hub.clone().setY(1) : new THREE.Vector3(), zoom: 1.6, az: BASE_AZ + 0.7 }),
+  privacy: () => ({ t: new THREE.Vector3(0, 0, 0), zoom: 0.8, az: BASE_AZ + 1.2, drift: true }),
+  plus: () => ({ t: new THREE.Vector3(0, 0, 0), zoom: 1.15, az: BASE_AZ - 0.2, drift: true }),
+  faq: () => ({ t: new THREE.Vector3(0, 0, 0), zoom: 1.0, az: BASE_AZ - 0.2, drift: true })
+};
+let active = 'hero', camSettled = 0;
+const camT = new THREE.Vector3(), cur = { zoom: 1.05, az: BASE_AZ }; let drift = 0;
+function aimCamera(dt, jump) {
+  const s = SHOTS[active](), k = jump || still ? 1 : 1 - Math.exp(-dt * 2.2);
+  if (s.drift && !still) drift += dt * 0.035;
+  const az = s.az + (s.drift ? drift : 0);
+  const before = camT.distanceTo(s.t) + Math.abs(cur.zoom - s.zoom) * 6;
+  camT.lerp(s.t, k); cur.zoom += (s.zoom - cur.zoom) * k; cur.az += (az - cur.az) * k;
+  camSettled = before < 1.2 ? Math.min(1, camSettled + dt * 2) : Math.max(0, camSettled - dt * 4);
+  const pol = 0.95, R = 140;
+  cam.position.set(camT.x + R * Math.sin(pol) * Math.sin(cur.az), camT.y + R * Math.cos(pol), camT.z + R * Math.sin(pol) * Math.cos(cur.az));
+  cam.lookAt(camT); cam.zoom = cur.zoom;
+  const ox = offX / cur.zoom, oy = offY / cur.zoom;
+  cam.left = -viewW / 2 + ox; cam.right = viewW / 2 + ox; cam.top = viewH / 2 + oy; cam.bottom = -viewH / 2 + oy;
+  cam.updateProjectionMatrix();
+}
+const sections = [...document.querySelectorAll('section[data-shot]')];
+$('rail').innerHTML = sections.map((s) => `<a href="#${s.id}" data-id="${s.id}"></a>`).join('');
+// The app's header-band blends (HeaderBand.swift): the city's moving lights take one blend's three colours, spread across the city.
+const BAND = { sports: ['#52CD86', '#3E98FF', '#A26CE5'], live: ['#3E98FF', '#A26CE5', '#F767C1'], watch: ['#F767C1', '#FF4945', '#FBD509'],
+  settings: ['#FBD509', '#52CD86', '#3E98FF'], search: ['#3E98FF', '#52CD86', '#52CD86'] };
+const bandCur = [new THREE.Color('#52CD86'), new THREE.Color('#3E98FF'), new THREE.Color('#A26CE5')], bandTo = bandCur.map((c) => c.clone());
+// Picks a different app blend at random every 7 seconds, in a random order (shuffled colours, sometimes reversed), and fades to it.
+const BAND_KEYS = Object.keys(BAND); let bandKey = '';
+function shuffleBand() {
+  const keys = BAND_KEYS.filter((k) => k !== bandKey); bandKey = keys[Math.floor(Math.random() * keys.length)];
+  const c = BAND[bandKey].slice(); if (Math.random() < 0.5) c.reverse();
+  c.forEach((h, i) => bandTo[i].set(h));
+  bandAngle = Math.random() * Math.PI * 2;
+}
+let bandAngle = 0.26;
+shuffleBand(); bandCur.forEach((c, i) => c.copy(bandTo[i]));
+if (!still) setInterval(() => { if (!document.hidden) shuffleBand(); }, 7000);
+function pickSection() {
+  const mid = innerHeight * 0.5; let best = sections[0];
+  for (const s of sections) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { best = s; break; } }
+  const shot = best.dataset.shot;
+  if (shot !== active) { leave(active); active = shot; enter(active); }
+  document.querySelectorAll('#rail a').forEach((a) => a.classList.toggle('on', a.dataset.id === best.id));
+}
+addEventListener('scroll', pickSection, { passive: true });
+
+// ---------- What each section does in the city ----------
+let fixTimer = null;
+function enter(shot) {
+  if (shot === 'fixit') runProblem(fixIdx);
+  if (shot === 'sports' && matches[0]) matches[0].flash = 1;
+}
+function leave(shot) { if (shot === 'fixit') resetServers(); }
+function resetServers() { clearTimeout(fixTimer); let changed = false; for (const s of servers) if (s.state !== 'ok') { s.state = 'ok'; changed = true; } if (changed) rebuildArcs(); }
+
+// Sports card: the live match ticks on, and now and then someone scores.
+function renderMatch() {
+  const m = matches[0]; if (!m) { $('matchCard').innerHTML = ''; return; }
+  $('matchCard').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span class="hint">${esc(m.comp)}</span><span class="tag live">LIVE ${m.min}'</span></div>
+    <div class="score"><div class="team">${esc(m.home)}</div><div class="n">${m.hs}–${m.as}</div><div class="team">${esc(m.away)}</div></div>
+    <div class="row"><span>Where to Watch</span><span>${esc(m.channel)} · +2 more</span></div>
+    <button class="btn g" style="width:100%;margin-top:6px" id="watchBtn">Watch Live</button>`;
+  $('watchBtn').onclick = () => toastIn($('watchBtn'), `In the app, this plays ${m.channel}.`);
+}
+setInterval(() => { if (document.hidden) return; for (const sv of servers) if (sv.state === 'ok') sv.ping = Math.max(18, Math.round((sv.base ??= sv.ping) + (Math.random() - 0.5) * 12)); const m = matches[0]; if (!m) return; m.min = m.min >= 90 ? 46 : m.min + 1;
+  if (Math.random() < 0.12) { Math.random() < 0.5 ? m.hs++ : m.as++; m.flash = 1; } renderMatch(); }, 4000);
+
+// Fix It: three problems; "It Keeps Buffering" plays out on the masts.
+const PROBLEMS = [
+  { label: 'The Picture Won’t Load', checks: [['Your Connection', 'Fine'], ['Main Line', 'Online'], ['Stream Format', 'Not Supported']], finding: 'Your device’s player can’t open this stream. Everything else is fine.', action: 'Use Compatibility Player' },
+  { label: 'It Keeps Buffering', checks: [['Your Connection', 'Fine'], ['tv3.example.net', 'Not Answering'], ['cf.example.net', '62 ms']], finding: 'tv3.example.net isn’t answering. The backup, cf.example.net, is working.', action: 'Switch to cf.example.net', live: true },
+  { label: 'I Can’t Sign In', checks: [['Your Connection', 'Fine'], ['Main Line Server', 'Online'], ['Login', 'Turned Down']], finding: 'The server is working but said no to your login. Check your username and password.', action: 'Open Your Providers' }
+];
+let fixIdx = 1, fixDone = false;
+function renderFix() {
+  $('probs').innerHTML = PROBLEMS.map((p, i) => `<button data-i="${i}" class="${i === fixIdx ? 'on' : ''}" aria-pressed="${i === fixIdx}">${p.label}</button>`).join('');
+  const p = PROBLEMS[fixIdx], tv3 = servers[2];
+  const moved = p.live && tv3 && tv3.state === 'moved';
+  $('fixCard').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>Fix a Problem</b><span class="tag ${moved ? 'ok' : ''}">${moved ? 'Fixed in 3 s' : 'Checked'}</span></div>
+    ${p.checks.map(([n, st]) => `<div class="row"><span>${n}</span><span class="mono" style="color:${/Fine|Online|ms/.test(st) ? '#52CD86' : '#ff8a87'}">${st}</span></div>`).join('')}
+    <div class="find"><small>What's Wrong</small><div>${moved ? 'tv3.example.net stopped answering, so your streams moved to cf.example.net and carried on.' : p.finding}</div></div>
+    <button class="btn g" style="width:100%;margin-top:12px" id="fixBtn">${moved ? 'Back on the Match' : p.action}</button>`;
+  $('fixBtn').onclick = () => { if (p.live && tv3 && tv3.state === 'down') { tv3.state = 'moved'; rebuildArcs(); renderFix(); } else toastIn($('fixBtn'), 'In the app, this takes you straight there.'); };
+}
+$('probs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; fixIdx = +b.dataset.i; runProblem(fixIdx); });
+function runProblem(i) {
+  resetServers(); fixIdx = i; const tv3 = servers[2];
+  if (PROBLEMS[i].live && tv3) { tv3.state = 'down'; rebuildArcs(); fixTimer = setTimeout(() => { if (tv3.state === 'down') { tv3.state = 'moved'; rebuildArcs(); renderFix(); } }, 3200); }
+  renderFix();
+}
+$('sendLogin').onclick = () => toastIn($('sendLogin'), 'Sent. Maya can sign in now.');
+
+// Download switch and Plus prices.
+document.querySelectorAll('[data-plat]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-plat]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+  $('platApple').hidden = b.dataset.plat !== 'apple'; $('platAndroid').hidden = b.dataset.plat !== 'android';
+}));
+const PLANS = [
+  { label: 'Monthly', price: '£2.99', per: 'a month', note: '£35.88 over a year' },
+  { label: 'Annual', price: '£19.99', per: 'a year', note: '£1.67 a month · 7 days free · save 44%' },
+  { label: 'Lifetime', price: '£49.99', per: 'once', note: 'Apple beta testers: £39.99 with your founders’ code' }
+];
+let plan = 1;
+function renderPlans() {
+  $('plans').innerHTML = PLANS.map((p, i) => `<button role="tab" data-i="${i}" class="${i === plan ? 'on' : ''}" aria-selected="${i === plan}">${p.label}</button>`).join('');
+  const p = PLANS[plan];
+  $('planCard').innerHTML = `<div class="price"><b>${p.price}</b><span class="hint">${p.per}</span></div><div style="color:var(--g);font-size:14px;margin:4px 0 14px">${p.note}</div>
+    <div class="ticks"><span>✓ Fix It</span><span>✓ Switches servers for you</span><span>✓ More than one provider</span><span>✓ Watch four at once</span><span>✓ Share with your family</span><span>✓ Free stays free</span></div>
+    <div class="hint" style="margin-top:12px">Buy it in the App Store or Google Play.</div><a class="btn g" href="#get" style="width:100%;margin-top:12px">${plan === 1 ? 'Try 7 Days Free' : plan === 2 ? 'Buy Lifetime' : 'Start Plus'}</a>`;
+}
+$('plans').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { plan = +b.dataset.i; renderPlans(); } });
+renderPlans();
+
+function toastIn(btn, text) { const old = btn.textContent; btn.textContent = text; btn.disabled = true; setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2000); }
+
+// ---------- Your city ----------
+function renderCities() {
+  $('cities').innerHTML = CITIES.map((c) => `<button data-id="${c.id}" class="${c === currentCity ? 'on' : ''}" aria-pressed="${c === currentCity}">${esc(c.name)}</button>`).join('');
+}
+function pickCity(id) {
+  currentCity = CITIES.find((c) => c.id === id) || CITIES[0];
+  try { localStorage.setItem('amaviro-city', currentCity.id); } catch {}
+  for (const s of servers) s.state = 'ok';
+  buildCity(currentCity); if (active === 'fixit') runProblem(fixIdx);
+}
+$('cityBtn').addEventListener('click', () => { const o = $('cityMenu').classList.toggle('open'); $('cityBtn').setAttribute('aria-expanded', o); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.navr')) { $('cityMenu').classList.remove('open'); $('cityBtn').setAttribute('aria-expanded', false); } });
+$('cities').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickCity(b.dataset.id); });
+$('locate2').addEventListener('click', () => $('locate').click());
+$('locate').addEventListener('click', () => {
+  const hint = $('locHint');
+  if (!navigator.geolocation) { hint.textContent = "Location isn't available here. Pick your city instead."; return; }
+  hint.textContent = 'Finding the nearest city…';
+  navigator.geolocation.getCurrentPosition((p) => {
+    const { latitude: la, longitude: lo } = p.coords, rad = Math.PI / 180;
+    const dist = (c) => Math.acos(Math.min(1, Math.sin(la * rad) * Math.sin(c.lat * rad) + Math.cos(la * rad) * Math.cos(c.lat * rad) * Math.cos((lo - c.lon) * rad)));
+    const near = [...CITIES].sort((a, b) => dist(a) - dist(b))[0];
+    hint.textContent = `Nearest city: ${near.name}. Found on this device. Nothing was sent.`; pickCity(near.id);
+  }, () => { hint.textContent = "Location wasn't allowed here. Pick your city instead."; }, { maximumAge: 600000, timeout: 8000 });
+});
+
+// ---------- Animate ----------
+const clock = new THREE.Clock(), mm = new THREE.Matrix4(), pos = new THREE.Vector3(), qq = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), red = new THREE.Color(0xff4945), green = new THREE.Color(0x52cd86), amber = new THREE.Color(0xf5c542);
+let famVis = 0, streamVis = 1;
+function frame() {
+  if (document.hidden) return;
+  const dt = Math.min(clock.getDelta(), 0.05), t = still ? 0 : clock.elapsedTime;
+  aimCamera(dt);
+  if (!still && cars) {
+    const lim = G * S;
+    carData.forEach((c, n) => { c.p += c.v * dt; if (c.p > lim) c.p = -lim; if (c.p < -lim) c.p = lim;
+      pos.set(c.alongX ? c.p : c.lane, 0.15, c.alongX ? c.lane : c.p); qq.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, c.alongX ? 0 : Math.PI / 2);
+      mm.compose(pos, qq, one); cars.setMatrixAt(n, mm); });
+    cars.instanceMatrix.needsUpdate = true;
+  }
+  if (cars) {
+    const k = still ? 1 : 1 - Math.exp(-dt * 1.5); bandCur.forEach((c, i) => c.lerp(bandTo[i], k));
+    bandAng += (bandAngle - bandAng) * k * 0.5; const lim = G * S, dx = Math.cos(bandAng), dz = Math.sin(bandAng);
+    carData.forEach((c, n) => { const x = c.alongX ? c.p : c.lane, z = c.alongX ? c.lane : c.p;
+      const u = Math.min(1, Math.max(0, ((x * dx + z * dz) / lim + 1) / 2)) * 2, i = Math.min(1, Math.floor(u));
+      carCol.copy(bandCur[i]).lerp(bandCur[i + 1], u - i).multiplyScalar(1.8); cars.setColorAt(n, carCol); });
+    cars.instanceColor.needsUpdate = true;
+  }
+  // Streams fade out for Privacy (nothing is watched over), family arcs show only for Family and devices.
+  const k = 1 - Math.exp(-dt * 3);
+  streamVis += ((active === 'privacy' ? 0 : 1) - streamVis) * k; famVis += ((active === 'family' || active === 'devices' ? 1 : 0) - famVis) * k;
+  for (const a of arcs) { a.line.material.opacity = 0.3 * streamVis; a.line.visible = streamVis > 0.02; }
+  if (streamDots) { streamDots.visible = streamVis > 0.05; if (streamDots.visible) {
+    let n = 0; for (const a of arcs) for (let i = 0; i < 4; i++) { a.curve.getPoint((t * a.speed + i / 4) % 1, pos); mm.makeTranslation(pos.x, pos.y, pos.z); streamDots.setMatrixAt(n++, mm); }
+    streamDots.instanceMatrix.needsUpdate = true; } }
+  world.traverse((o) => { if (o.userData.fam && o.material) { o.visible = famVis > 0.02; if (o.material.transparent) o.material.opacity = 0.75 * famVis; } });
+  if (famDots && famDots.visible) { let n = 0; for (const a of famArcs) for (let i = 0; i < 3; i++) { a.curve.getPoint((t * 0.25 + i / 3) % 1, pos); mm.makeTranslation(pos.x, pos.y, pos.z); famDots.setMatrixAt(n++, mm); } famDots.instanceMatrix.needsUpdate = true; }
+  for (const s of servers) {
+    const c = s.state === 'down' ? red : s.state === 'moved' ? amber : green; s.beacon.material.color.copy(c); s.ring.material.color.copy(c);
+    s.beacon.scale.setScalar(s.state === 'down' ? 1 + Math.abs(Math.sin(t * 6)) * 0.45 : 1 + Math.sin(t * 3.2) * 0.25);
+    if (s.pulse) { const f = still ? 0.4 : ((t * (s.state === 'down' ? 1.3 : 0.7) + s.beacon.id * 0.37) % 1); s.pulse.material.color.copy(c);
+      s.pulse.scale.setScalar(1 + f * 3.2); s.pulse.material.opacity = 0.55 * (1 - f) * (1 - f); }
+    s.ring.scale.setScalar(1 + Math.sin(t * 1.5) * 0.05);
+  }
+  for (const m of matches) {
+    m.flash = Math.max(0, m.flash - dt * 0.6);
+    // the beam is additive light: up close or mid-move it would wash the view white, so it eases back then
+    m.beam.material.opacity = ((m.live ? 0.07 : 0.015) + m.flash * 0.22) * Math.min(1, Math.max(0.2, 1.1 / cur.zoom)) * (0.25 + 0.75 * camSettled);
+    m.pitch.material.color.setScalar(m.live ? 1 : 0.42);
+    m.leds.material.color.setHex(m.flash > 0.02 ? (Math.sin(t * 30) > 0 ? 0xffffff : 0x52cd86) : m.live ? 0xfff6e0 : 0x6b6a62);
+  }
+  const wk = 1 - Math.exp(-dt * 2.5);
+  // keep the panels a readable size on screen whatever the zoom: the Server Health card is ~17% of the width (40% on phones)
+  const wScale = widgetScale(cam.zoom);
+  for (const wd of widgets) {
+    wd.vis += ((active === 'widgets' ? 1 : 0) - wd.vis) * (still ? 1 : wk);
+    const v = wd.vis; wd.holder.visible = v > 0.01;
+    if (!wd.holder.visible) continue;
+    wd.beam.scale.y = Math.max(0.01, wd.lift * v); wd.beam.material.opacity = 0.7 * v; wd.base.material.opacity = 0.7 * v;
+    wd.panel.mesh.position.y = wd.lift * v; wd.panel.mesh.quaternion.copy(cam.quaternion);
+    wd.panel.mesh.scale.setScalar(wScale * (0.6 + 0.4 * v)); wd.panel.mesh.material.opacity = v;
+  }
+  composer.render(); placeLabels();
+}
+
+// The logo: the Amaviro letter globe, small As on a slowly turning sphere (never any text over it).
+{
+  const c = $('logoGlobe'), g = c.getContext('2d'), N = 64, pts = [];
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), t = i * 2.39996; pts.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
+  let a = 0, last = 0;
+  const draw = (now) => {
+    if (!document.hidden && now - last > 40) { last = now; a += still ? 0 : 0.02;
+      g.clearRect(0, 0, 68, 68); g.textAlign = 'center'; g.textBaseline = 'middle';
+      const tilt = 0.35, list = pts.map(([x, y, z]) => { const x1 = x * Math.cos(a) + z * Math.sin(a), z1 = -x * Math.sin(a) + z * Math.cos(a);
+        return [x1, y * Math.cos(tilt) - z1 * Math.sin(tilt), y * Math.sin(tilt) + z1 * Math.cos(tilt)]; }).sort((p, q) => p[2] - q[2]);
+      for (const [x, y, z] of list) { const d = (z + 1) / 2;
+        g.font = `600 ${(5 + d * 6).toFixed(1)}px 'Geist Mono', monospace`; g.globalAlpha = 0.15 + d * 0.85;
+        g.fillStyle = d > 0.55 ? '#7fe0a8' : '#2f8a57'; g.fillText('A', 34 + x * 28, 34 + y * 28); }
+      g.globalAlpha = 1; }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+}
+resize();
+let saved = null; try { saved = localStorage.getItem('amaviro-city'); } catch {}
+currentCity = CITIES.find((c) => c.id === saved) || CITIES[0];
+buildCity(currentCity);
+pickSection(); aimCamera(0, true);
+renderer.setAnimationLoop(frame);
+}
 </script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 
 - Each page's text and lists come from its own data code, run in Apple's JavaScriptCore (tools/page-data.swift).
 - Templates (sc-for, sc-if, {{…}}) become plain HTML; no framework, nothing to download but the fonts.
-- The Home page's feature tour and letter globe get small scripts of their own.
+- The Home page is the 3D night city (design/Home.city.html); three.js is served from /assets/three/.
 - site.json holds what changes: publisher, support email, TestFlight and App Store links, the latest beta.
 """
 import html, json, os, re, subprocess, sys
@@ -277,6 +277,37 @@ def build(design, address):
 """
     return head + page.strip() + "\n" + script + "\n</body>\n</html>\n"
 
+CITY = "Home.city.html"
+
+def build_city():
+    """The Home page: the 3D night city (design/Home.city.html), one file with its own styles and script.
+    three.js is served from this site (/assets/three/), so a visit asks nothing of another server but the fonts."""
+    page = open(os.path.join(ROOT, "design", CITY), encoding="utf-8").read()
+    page = must(page, '"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"',
+                '"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/addons/"', CITY)
+    page = must(page, '<a href="#plus">Plus</a><a href="#faq">Support</a>', '<a href="#plus">Plus</a><a href="/support/">Support</a>', CITY)
+    page = must(page, '<a href="#top">Privacy Policy</a><a href="#top">Terms of Use</a><a href="#faq">Support</a>',
+                '<a href="/privacy/">Privacy Policy</a><a href="/privacy/#terms">Terms of Use</a><a href="/features/">Features</a><a href="/support/">Support</a>', CITY)
+    page = page.replace("https://testflight.apple.com/join/N3fmKE4F", CFG["testflightURL"])
+    page = must(page, '<html lang="en">', '<html lang="en-GB">', CITY)
+    title = re.search(r"<title>(.*?)</title>", page, re.S).group(1).strip()
+    url, desc = f"https://{DOMAIN}/", html.escape(CFG["description"])
+    meta = f"""<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta name="theme-color" content="#05080A">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-32.png">
+<link rel="apple-touch-icon" href="/assets/logo-180.png">
+<link rel="modulepreload" href="/assets/three/three.module.min.js">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amaviro">
+<meta property="og:title" content="{html.escape(html.unescape(title))}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="https://{DOMAIN}/assets/logo-512.png">
+<meta name="twitter:card" content="summary">
+"""
+    return must(page, "</title>\n", "</title>\n" + meta, CITY)
+
 def write(rel, text):
     path = os.path.join(OUT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -286,6 +317,8 @@ def main():
     built = {}
     for design, rel, address in PAGES:
         built[design] = build(design, address)
+        if design == "Main.dc.html":
+            built[design] = build_city()  # the 3D city is the Home page now; Main.dc.html stays as the old design
         write(rel, built[design])
         print(f"{address:12} {len(built[design]) // 1024} KB")
     # /terms: the Terms of Use are part of the privacy page.
@@ -303,10 +336,12 @@ def main():
                '<a class="btn btn-outline" href="/support/">Support</a></div>\n  </section>\n\n  ')
     write("404.html", (sup[:a] + missing + sup[b:]).replace("<title>Amaviro — Support</title>", "<title>Not Found · Amaviro</title>")
           .replace('class="on" aria-current="page" ', ""))
-    for f in os.listdir(os.path.join(ROOT, "static/assets")):
-        data = open(os.path.join(ROOT, "static/assets", f), "rb").read()
-        os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-        open(os.path.join(OUT, "assets", f), "wb").write(data)
+    src_assets = os.path.join(ROOT, "static/assets")
+    for here, _, files in os.walk(src_assets):
+        for f in files:
+            rel = os.path.relpath(os.path.join(here, f), src_assets)
+            os.makedirs(os.path.dirname(os.path.join(OUT, "assets", rel)), exist_ok=True)
+            open(os.path.join(OUT, "assets", rel), "wb").write(open(os.path.join(here, f), "rb").read())
     write("CNAME", DOMAIN + "\n")
     write(".nojekyll", "")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n")
