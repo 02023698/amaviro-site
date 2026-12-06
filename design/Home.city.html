@@ -401,9 +401,40 @@ function windowTexture(seed, rows, day) {
   t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, rows);
   return t;
 }
+// Someone's home: a few windows in each block switch on and off on their own clocks (a lamp, a quick
+// stutter as a strip light catches), and a few glow blue and flicker like a TV. Each window is told apart by its
+// building and face, so no two blocks keep time together; it all fades with the night glow, so days are calm.
+const winTime = { value: 0 };
+function livelyWindows(sh) {
+  sh.uniforms.uWinTime = winTime;
+  sh.vertexShader = 'varying vec2 vWinSeed;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vec4 wOrig = vec4(0.0, 0.0, 0.0, 1.0);
+    #ifdef USE_INSTANCING
+      wOrig = instanceMatrix * wOrig;
+    #endif
+    vWinSeed = (modelMatrix * wOrig).xz + objectNormal.xz * 7.31;`);
+  sh.fragmentShader = 'uniform float uWinTime;\nvarying vec2 vWinSeed;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    {
+      vec2 g = vEmissiveMapUv * vec2(4.0, 8.0), cell = floor(g), f = fract(g);
+      float inWin = step(0.25, f.x) * step(f.x, 0.75) * step(0.125, f.y) * step(f.y, 0.625);
+      float h = fract(sin(dot(cell + vWinSeed * 1.37, vec2(12.9898, 78.233))) * 43758.5453), h2 = fract(h * 517.3);
+      if (h < 0.07) {
+        // A lamp: on for a while, off for a while, with a short stutter as it comes on.
+        float ph = fract(uWinTime / (5.0 + h2 * 11.0) + h2 * 7.0);
+        float on = step(0.45, ph) * mix(1.0, step(0.5, fract(uWinTime * 11.0 + h * 40.0)), step(ph, 0.49));
+        vec3 lamp = mix(vec3(1.0, 0.81, 0.53), vec3(1.0, 0.92, 0.75), step(0.5, h2));
+        totalEmissiveRadiance = mix(totalEmissiveRadiance, emissive * lamp * on, inWin);
+      } else if (h < 0.09) {
+        // A TV: a cool flicker that never quite goes dark.
+        float tv = 0.55 + 0.25 * sin(uWinTime * 7.3 + h2 * 60.0) + 0.2 * step(0.6, fract(uWinTime * 2.1 + h2 * 9.0));
+        totalEmissiveRadiance = mix(totalEmissiveRadiance, emissive * vec3(0.55, 0.74, 1.0) * tv, inWin);
+      }
+    }`);
+}
 const roofMat = new THREE.MeshStandardMaterial({ color: 0x18212c, roughness: 0.9 });
 const sideMats = [1, 2, 5].map((rows, i) => { const t = windowTexture(11 + i, rows), d = windowTexture(11 + i, rows, true);
-  return new THREE.MeshStandardMaterial({ color: 0x1a212c, map: d, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.85 }); });
+  const m = new THREE.MeshStandardMaterial({ color: 0x1a212c, map: d, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.85 });
+  m.onBeforeCompile = livelyWindows; return m; });
 const boxGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
 const glow = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, blending: o < 1 ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: o >= 1, fog: false });   // lights (cars, streams, rings) shine through fog
 
@@ -1227,6 +1258,7 @@ let famVis = 0, streamVis = 1;
 function frame() {
   if (document.hidden) return;
   const dt = Math.min(clock.getDelta(), 0.05), t = still ? 0 : clock.elapsedTime;
+  winTime.value = t;
   aimCamera(dt); applySky(dt);
   if (cars) {
     if (!still) stepTraffic(dt); else activeCars = carData.length;
