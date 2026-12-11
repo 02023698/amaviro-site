@@ -14,11 +14,13 @@
     ]
   },
   "latestAndroid": {
-    "number": 43,
+    "number": 44,
     "date": "11 December 2026",
     "items": [
-      "A frozen channel comes back faster",
-      "No more lock-up when the player switches"
+      "Subtitles for films and shows on live channels",
+      "Better subtitle matches",
+      "Menus close by themselves",
+      "Subtitles stay clear of the controls"
     ]
   },
   "description": "Find the match. Fix the stream. Keep watching. Amaviro is a TV player for iPhone, iPad, Mac, Apple TV and Android (TV, phones and tablets) that finds the channel showing your game and sorts out what goes wrong, on the TV service you already pay for.",
