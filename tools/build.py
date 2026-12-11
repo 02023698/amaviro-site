@@ -122,27 +122,6 @@ TOUR_JS = """<script>
 })();
 </script>"""
 
-NAV_JS = """<script>
-// Support and Beta share this page: the header marks Beta while you're at the beta section (from the Beta link, or
-// scrolled there), and Support elsewhere, so only one is ever highlighted.
-(() => {
-  const links = [...document.querySelectorAll('.links a')];
-  const support = links.find(a => a.getAttribute('href') === '/support/');
-  const beta = links.find(a => a.getAttribute('href') === '#beta' || a.getAttribute('href') === '/support/#beta');
-  const section = document.getElementById('beta');
-  if (!support || !beta || !section) return;
-  function mark(atBeta) {
-    for (const [a, on] of [[support, !atBeta], [beta, atBeta]]) {
-      a.classList.toggle('on', on);
-      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    }
-  }
-  const io = new IntersectionObserver(es => { for (const e of es) mark(e.isIntersecting); }, { rootMargin: '-45% 0px -45% 0px' });
-  io.observe(section);
-  mark(location.hash === '#beta');
-})();
-</script>"""
-
 def method_source(script, name):
     """A method's text from the design's component class (braces counted)."""
     i = script.find(name + "() {")
@@ -205,32 +184,127 @@ def fill(page, design):
         else:
             page = must(page, '<a class="btn btn-primary" href="[TESTFLIGHT PUBLIC LINK]">Join the Beta on TestFlight</a>',
                         '<span class="btn btn-outline" style="cursor:default;color:#979D97">Public Beta Link Coming Soon</span>', design)
-        beta = CFG["latestBeta"]
-        page = page.replace("BETA [N]", f"BETA {beta['number']}")
-        page = re.sub(r"<li>\[What's new, from docs/betas/BETA-N\.md\]</li>\s*<li>\[What's fixed\]</li>\s*<li>\[Please test\]</li>",
-                      "\n          ".join(f"<li>{html.escape(x)}</li>" for x in beta["items"]), page, count=1)
-        page = page.replace('<a href="#beta" style="font-size:15px">All beta notes</a>', "")
+        page = must(page, "[LATEST BUILDS]", latest_builds(), design)
     if design == "Legal.dc.html":
         page = page.replace("[DATE]", html.escape(CFG["privacyUpdated"]))
         contact = (f'{html.escape(CFG["publisher"])} · {contact_link()}' if email
                    else f'{html.escape(CFG["publisher"])} · In the app: Settings, About Amaviro, Contact Support.')
         page = must(page, f"<p>{html.escape(CFG['publisher'])}, [ADDRESS] · <a href=\"mailto:[SUPPORT EMAIL]\">[SUPPORT EMAIL]</a></p>",
                     f"<p>{contact}</p>", design)
-    discord = CFG.get("discordURL")
-    if discord:
-        # Footers: the Home page's Help column, and the link row on the other pages.
-        if design == "Main.dc.html":
-            page = re.sub(r'(>Contact</a>)', r'\1<a href="' + discord + '">Discord</a>', page, count=1)
-        else:
-            page = re.sub(r'(<footer.*?<span style="display:flex;flex-wrap:wrap;gap:24px">.*?)(</span>\s*</div>\s*</footer>)',
-                          lambda m: m.group(1) + f'<a href="{discord}">Discord</a>' + m.group(2), page, count=1, flags=re.S)
-        if design == "Support.dc.html":
-            page = must(page, '<span style="font-size:13px;color:#808781">Usually answered within',
-                        f'<a class="btn btn-outline" href="{discord}">Join the Discord</a>\n      '
-                        '<span style="font-size:13px;color:#808781">Usually answered within', design)
+    discord, reddit = CFG.get("discordURL"), CFG.get("redditURL")
+    if design == "Support.dc.html" and (discord or reddit):
+        buttons = (f'<a class="btn btn-outline" href="{discord}">Ask on Discord</a>' if discord else "") + \
+                  (f'<a class="btn btn-outline" href="{reddit}">Ask on Reddit</a>' if reddit else "")
+        page = must(page, '<span style="font-size:13px;color:#808781">Usually answered within',
+                    f'<div style="display:flex;flex-wrap:wrap;gap:10px">{buttons}</div>\n      '
+                    '<span style="font-size:13px;color:#808781">Usually answered within', design)
     left = re.findall(r"\[[A-Z][A-Z ]+\]", page)
     if left: sys.exit(f"{design}: placeholders left: {sorted(set(left))}")
     return page
+
+
+# MARK: The site's look on every page
+
+# The Home page (the night city) sets the look: its header, colours and footer go on every other page too, so moving
+# between Home and Support feels like one site. Links in the header lead back to Home's sections.
+NAV_LINKS = [("Sports", "/#sports"), ("Fix It", "/#fixit"), ("Watching", "/#watch"), ("Widgets", "/#widgets"),
+             ("Plus", "/plus/"), ("Support", "/support/")]
+
+CHROME_CSS = """<style>
+:root{--bg:#05080a;--ink:#EDEBE5;--mute:#A3A9A2;--line:rgba(237,235,229,.13);--card:rgba(9,13,11,.92);--g:#52CD86}
+body{background:radial-gradient(ellipse at 60% 0%,#0f1a22 0%,#05080a 70%) fixed;color:var(--ink)}
+.site-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:20px;padding:14px max(4vw,16px);background:rgba(5,8,10,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.site-nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--ink);text-decoration:none}
+.site-nav canvas{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(82,205,134,.45))}
+.site-nav .links{display:flex;gap:22px;font-size:14.5px;flex:0 1 auto;justify-content:flex-start}
+.site-nav .links a{color:#B3B9B2;text-decoration:none;padding:0;background:none;opacity:1;font-size:14.5px;font-weight:400;border-radius:0}
+.site-nav .links a:hover,.site-nav .links a.on{color:var(--g);background:none}
+.site-nav .navcta{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;font-size:14px;font-weight:600;border-radius:999px;text-decoration:none;color:var(--g);background:rgba(82,205,134,.1);border:1px solid rgba(82,205,134,.35);white-space:nowrap}
+.site-nav .navcta:hover{background:rgba(82,205,134,.2);color:var(--g)}
+@media (max-width:860px){.site-nav{flex-wrap:wrap;row-gap:8px}.site-nav .links{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none;gap:18px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.site-nav .links a{white-space:nowrap}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.btn{border-radius:14px}
+.btn-primary{background:var(--ink)}
+.site-foot{position:relative;padding:30px max(5vw,16px) 40px;font-size:13px;color:#7c827c;background:rgba(5,8,10,.92);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.site-foot a{color:#A3A9A2;text-decoration:none}.site-foot a:hover{color:var(--g)}
+.site-foot .fl{display:flex;gap:18px;flex-wrap:wrap}
+</style>"""
+
+LOGO_JS = """<script>
+// The logo: the Amaviro letter globe, small As on a slowly turning sphere (as on Home; never any text over it).
+(() => {
+  const c = document.getElementById('logoGlobe'); if (!c) return;
+  const g = c.getContext('2d'), N = 64, pts = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), t = i * 2.39996; pts.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
+  let a = 0, last = 0;
+  const draw = (now) => {
+    if (!document.hidden && now - last > 40) { last = now; a += still ? 0 : 0.02;
+      g.clearRect(0, 0, 68, 68); g.textAlign = 'center'; g.textBaseline = 'middle';
+      const tilt = 0.35, list = pts.map(([x, y, z]) => { const x1 = x * Math.cos(a) + z * Math.sin(a), z1 = -x * Math.sin(a) + z * Math.cos(a);
+        return [x1, y * Math.cos(tilt) - z1 * Math.sin(tilt), y * Math.sin(tilt) + z1 * Math.cos(tilt)]; }).sort((p, q) => p[2] - q[2]);
+      for (const [x, y, z] of list) { const d = (z + 1) / 2;
+        g.font = `600 ${(5 + d * 6).toFixed(1)}px 'Geist Mono', monospace`; g.globalAlpha = 0.15 + d * 0.85;
+        g.fillStyle = d > 0.55 ? '#7fe0a8' : '#2f8a57'; g.fillText('A', 34 + x * 28, 34 + y * 28); }
+      g.globalAlpha = 1; }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+})();
+</script>"""
+
+def community_links():
+    """Discord and Reddit, wherever the site lists its links."""
+    out = []
+    if CFG.get("discordURL"): out.append(f'<a href="{CFG["discordURL"]}">Discord</a>')
+    if CFG.get("redditURL"): out.append(f'<a href="{CFG["redditURL"]}">Reddit</a>')
+    return "".join(out)
+
+def site_nav(address):
+    links = "".join(f'<a class="on" aria-current="page" href="{h}">{t}</a>' if h == address else f'<a href="{h}">{t}</a>' for t, h in NAV_LINKS)
+    return ('<header class="site-nav">\n'
+            '    <a class="brand" href="/" aria-label="Amaviro home"><canvas id="logoGlobe" width="68" height="68" aria-hidden="true"></canvas>amaviro</a>\n'
+            f'    <nav class="links" aria-label="Main">{links}</nav>\n'
+            '    <a class="navcta" href="/#get">Get Amaviro</a>\n'
+            '  </header>')
+
+def site_footer():
+    return ('<footer class="site-foot">\n'
+            f'    <div style="max-width:560px">© 2026 {html.escape(CFG["publisher"])} · Amaviro is a video player. It doesn\'t include or sell any channels or streams, and isn\'t linked to any TV provider.</div>\n'
+            '    <div class="fl"><a href="/privacy/">Privacy Policy</a><a href="/privacy/#terms">Terms of Use</a><a href="/features/">Features</a>'
+            f'<a href="/support/">Support</a>{community_links()}</div>\n'
+            '  </footer>')
+
+def chrome(page, address, file):
+    """The old design's band, header and footer give way to Home's look."""
+    page, n = re.subn(r'\s*<!-- Band:[^>]*-->\s*<div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:[^"]*"></div>', "\n", page, count=1)
+    if n != 1: sys.exit(f"{file}: the colour band wasn't found")
+    page, n = re.subn(r'<header class="hdr">.*?</header>', lambda m: site_nav(address), page, count=1, flags=re.S)
+    if n != 1: sys.exit(f"{file}: the header wasn't found")
+    page, n = re.subn(r'<footer class="nav".*?</footer>', lambda m: site_footer(), page, count=1, flags=re.S)
+    if n != 1: sys.exit(f"{file}: the footer wasn't found")
+    return page.replace("color:#EDEBE5;background:#080B08;min-height:100%", "color:#EDEBE5;min-height:100%", 1)
+
+# MARK: Latest builds
+
+def latest_builds():
+    """The Support page's cards for the newest Apple and Android betas (site.json, kept current by tools/announce.py)."""
+    def card(label, b, extra):
+        items = "".join(f"<li>{html.escape(x)}</li>" for x in b["items"])
+        when = f'<span style="font-size:13px;color:#808781">{html.escape(b["date"])}</span>' if b.get("date") else ""
+        return ('<div class="card" style="padding:26px;display:flex;flex-direction:column;gap:12px">\n'
+                f'        <span style="display:flex;align-items:center;justify-content:space-between"><span class="lbl">{label}</span>'
+                f'<span class="mono" style="font-size:12px;color:#EDEBE5;border:1px solid #2C322D;padding:3px 8px">BETA {b["number"]}</span></span>\n'
+                f'        <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.5;color:#EDEBE5">{items}</ul>\n'
+                f'        {extra}{when}\n      </div>')
+    out = []
+    if CFG.get("latestBeta"):
+        tf = f'<a href="{CFG["testflightURL"]}" style="font-size:15px">Get it on TestFlight</a>' if CFG.get("testflightURL") else ""
+        out.append(card("Latest Apple beta", CFG["latestBeta"], tf))
+    if CFG.get("latestAndroid"):
+        out.append(card("Latest Android beta", CFG["latestAndroid"],
+                        '<span style="font-size:15px;line-height:1.5;color:#979D97">Downloader code <span class="mono">1860408</span> (64-bit) or '
+                        '<span class="mono">4428276</span> (32-bit).</span>'))
+    return "\n      ".join(out)
 
 # MARK: Building a page
 
@@ -248,9 +322,8 @@ def build(design, address):
         helmet = helmet.replace("</style>", TOUR_CSS + "</style>", 1)
         globe = method_source(re.search(r'data-dc-script[^>]*>(.*?)</script>', src, re.S).group(1), "startGlobe")
         script = TOUR_JS + "\n<script>\n// The letter globe, as in the app: drag to spin.\n(() => { const o = {\n" + globe + "\n}; o.startGlobe(); })();\n</script>"
-    if design == "Support.dc.html":
-        script = NAV_JS
-    page = fix_links(fill(page, design))
+    page = fix_links(chrome(fill(page, design), address, design))
+    script += LOGO_JS
     helmet = fix_links(helmet)
     url = f"https://{DOMAIN}{address}"
     desc = html.escape(CFG["description"])
@@ -271,6 +344,7 @@ def build(design, address):
 <meta property="og:image" content="https://{DOMAIN}/assets/logo-512.png">
 <meta name="twitter:card" content="summary">
 {helmet.strip()}
+{CHROME_CSS}
 <style>html{{scroll-padding-top:84px}}@media (max-width:720px){{html{{scroll-padding-top:112px}}}}</style>
 </head>
 <body>
@@ -287,7 +361,7 @@ def build_city():
                 '"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/addons/"', CITY)
     page = must(page, '<a href="#plus">Plus</a><a href="#faq">Support</a>', '<a href="#plus">Plus</a><a href="/support/">Support</a>', CITY)
     page = must(page, '<a href="#top">Privacy Policy</a><a href="#top">Terms of Use</a><a href="#faq">Support</a>',
-                '<a href="/privacy/">Privacy Policy</a><a href="/privacy/#terms">Terms of Use</a><a href="/features/">Features</a><a href="/support/">Support</a>', CITY)
+                '<a href="/privacy/">Privacy Policy</a><a href="/privacy/#terms">Terms of Use</a><a href="/features/">Features</a><a href="/support/">Support</a>' + community_links(), CITY)
     page = page.replace("https://testflight.apple.com/join/N3fmKE4F", CFG["testflightURL"])
     page = must(page, '<html lang="en">', '<html lang="en-GB">', CITY)
     title = re.search(r"<title>(.*?)</title>", page, re.S).group(1).strip()
@@ -316,9 +390,8 @@ def write(rel, text):
 def main():
     built = {}
     for design, rel, address in PAGES:
-        built[design] = build(design, address)
-        if design == "Main.dc.html":
-            built[design] = build_city()  # the 3D city is the Home page now; Main.dc.html stays as the old design
+        # The 3D city is the Home page now; Main.dc.html stays only as the old design.
+        built[design] = build_city() if design == "Main.dc.html" else build(design, address)
         write(rel, built[design])
         print(f"{address:12} {len(built[design]) // 1024} KB")
     # /terms: the Terms of Use are part of the privacy page.
@@ -335,7 +408,7 @@ def main():
                '    <div style="display:flex;flex-wrap:wrap;gap:12px;padding-top:8px"><a class="btn btn-primary" href="/">Home</a>'
                '<a class="btn btn-outline" href="/support/">Support</a></div>\n  </section>\n\n  ')
     write("404.html", (sup[:a] + missing + sup[b:]).replace("<title>Amaviro — Support</title>", "<title>Not Found · Amaviro</title>")
-          .replace('class="on" aria-current="page" ', "").replace('href="#beta"', 'href="/support/#beta"'))
+          .replace('<a class="on" aria-current="page" ', "<a "))
     src_assets = os.path.join(ROOT, "static/assets")
     for here, _, files in os.walk(src_assets):
         for f in files:

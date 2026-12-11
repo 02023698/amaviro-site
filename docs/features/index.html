@@ -43,25 +43,35 @@ a{color:#EDEBE5}a:hover{color:#FFFFFF}
 @media (max-width:720px){.links{order:3;flex:1 0 100%;justify-content:flex-start;margin:0 -10px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.links::-webkit-scrollbar{display:none}.links a{padding:9px 12px;font-size:14px}.hdr .cta{margin-left:auto;min-height:36px;padding:0 14px;font-size:14px}}
 @media (max-width:340px){.brand-word{display:none}}
 </style>
+<style>
+:root{--bg:#05080a;--ink:#EDEBE5;--mute:#A3A9A2;--line:rgba(237,235,229,.13);--card:rgba(9,13,11,.92);--g:#52CD86}
+body{background:radial-gradient(ellipse at 60% 0%,#0f1a22 0%,#05080a 70%) fixed;color:var(--ink)}
+.site-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:20px;padding:14px max(4vw,16px);background:rgba(5,8,10,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.site-nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--ink);text-decoration:none}
+.site-nav canvas{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(82,205,134,.45))}
+.site-nav .links{display:flex;gap:22px;font-size:14.5px;flex:0 1 auto;justify-content:flex-start}
+.site-nav .links a{color:#B3B9B2;text-decoration:none;padding:0;background:none;opacity:1;font-size:14.5px;font-weight:400;border-radius:0}
+.site-nav .links a:hover,.site-nav .links a.on{color:var(--g);background:none}
+.site-nav .navcta{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;font-size:14px;font-weight:600;border-radius:999px;text-decoration:none;color:var(--g);background:rgba(82,205,134,.1);border:1px solid rgba(82,205,134,.35);white-space:nowrap}
+.site-nav .navcta:hover{background:rgba(82,205,134,.2);color:var(--g)}
+@media (max-width:860px){.site-nav{flex-wrap:wrap;row-gap:8px}.site-nav .links{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none;gap:18px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.site-nav .links a{white-space:nowrap}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.btn{border-radius:14px}
+.btn-primary{background:var(--ink)}
+.site-foot{position:relative;padding:30px max(5vw,16px) 40px;font-size:13px;color:#7c827c;background:rgba(5,8,10,.92);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.site-foot a{color:#A3A9A2;text-decoration:none}.site-foot a:hover{color:var(--g)}
+.site-foot .fl{display:flex;gap:18px;flex-wrap:wrap}
+</style>
 <style>html{scroll-padding-top:84px}@media (max-width:720px){html{scroll-padding-top:112px}}</style>
 </head>
 <body>
-<div style="font-family:'TASA Orbiter',system-ui,sans-serif;color:#EDEBE5;background:#080B08;min-height:100%;position:relative;overflow-x:clip">
+<div style="font-family:'TASA Orbiter',system-ui,sans-serif;color:#EDEBE5;min-height:100%;position:relative;overflow-x:clip">
 
-  <!-- Band: the Live TV tab's colours -->
-  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:520px;background-image:radial-gradient(rgba(8,11,8,.5) 1px,transparent 1.4px),linear-gradient(103deg,#3E98FF 0%,#A26CE5 50%,#F767C1 100%);background-size:6px 6px,100% 100%;-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.7) 40%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.7) 40%,transparent 100%);opacity:.9"></div>
 
-  <header class="hdr">
-    <div class="hdr-in">
-      <a class="brand" href="/" aria-label="Amaviro home"><img class="brand-mark" src="/assets/logo-128.png" alt="" width="32" height="32"><span class="brand-word">Amaviro</span></a>
-      <nav class="links" aria-label="Main">
-        <a class="on" aria-current="page" href="/features/">Features</a>
-        <a href="/plus/">Plus</a>
-        <a href="/support/">Support</a>
-        <a href="/support/#beta">Beta</a>
-      </nav>
-      <a class="btn btn-primary cta" href="/#download">Get Amaviro</a>
-    </div>
+  <header class="site-nav">
+    <a class="brand" href="/" aria-label="Amaviro home"><canvas id="logoGlobe" width="68" height="68" aria-hidden="true"></canvas>amaviro</a>
+    <nav class="links" aria-label="Main"><a href="/#sports">Sports</a><a href="/#fixit">Fix It</a><a href="/#watch">Watching</a><a href="/#widgets">Widgets</a><a href="/plus/">Plus</a><a href="/support/">Support</a></nav>
+    <a class="navcta" href="/#get">Get Amaviro</a>
   </header>
 
   <section style="position:relative;max-width:1200px;margin:0 auto;padding:64px 24px 40px;display:flex;flex-direction:column;gap:20px">
@@ -423,13 +433,31 @@ a{color:#EDEBE5}a:hover{color:#FFFFFF}
     </div>
   </section>
 
-  <footer class="nav" style="border-top:1px solid #2C322D">
-    <div style="max-width:1200px;margin:0 auto;padding:32px 24px;display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center">
-      <span style="font-size:13px;color:#979D97">© 2026 Ataur Rahman · Amaviro doesn't include any channels or streams.</span>
-      <span style="display:flex;flex-wrap:wrap;gap:24px"><a href="/support/">Support</a><a href="/privacy/">Privacy</a><a href="/privacy/#terms">Terms</a><a href="https://discord.gg/vtu5hDkdbZ">Discord</a></span>
-    </div>
+  <footer class="site-foot">
+    <div style="max-width:560px">© 2026 Ataur Rahman · Amaviro is a video player. It doesn't include or sell any channels or streams, and isn't linked to any TV provider.</div>
+    <div class="fl"><a href="/privacy/">Privacy Policy</a><a href="/privacy/#terms">Terms of Use</a><a href="/features/">Features</a><a href="/support/">Support</a><a href="https://discord.gg/vtu5hDkdbZ">Discord</a><a href="https://www.reddit.com/r/amaviro/">Reddit</a></div>
   </footer>
 </div>
-
+<script>
+// The logo: the Amaviro letter globe, small As on a slowly turning sphere (as on Home; never any text over it).
+(() => {
+  const c = document.getElementById('logoGlobe'); if (!c) return;
+  const g = c.getContext('2d'), N = 64, pts = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), t = i * 2.39996; pts.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
+  let a = 0, last = 0;
+  const draw = (now) => {
+    if (!document.hidden && now - last > 40) { last = now; a += still ? 0 : 0.02;
+      g.clearRect(0, 0, 68, 68); g.textAlign = 'center'; g.textBaseline = 'middle';
+      const tilt = 0.35, list = pts.map(([x, y, z]) => { const x1 = x * Math.cos(a) + z * Math.sin(a), z1 = -x * Math.sin(a) + z * Math.cos(a);
+        return [x1, y * Math.cos(tilt) - z1 * Math.sin(tilt), y * Math.sin(tilt) + z1 * Math.cos(tilt)]; }).sort((p, q) => p[2] - q[2]);
+      for (const [x, y, z] of list) { const d = (z + 1) / 2;
+        g.font = `600 ${(5 + d * 6).toFixed(1)}px 'Geist Mono', monospace`; g.globalAlpha = 0.15 + d * 0.85;
+        g.fillStyle = d > 0.55 ? '#7fe0a8' : '#2f8a57'; g.fillText('A', 34 + x * 28, 34 + y * 28); }
+      g.globalAlpha = 1; }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+})();
+</script>
 </body>
 </html>

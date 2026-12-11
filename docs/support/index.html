@@ -42,25 +42,35 @@ a{color:#EDEBE5}a:hover{color:#FFFFFF}
 @media (max-width:720px){.links{order:3;flex:1 0 100%;justify-content:flex-start;margin:0 -10px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.links::-webkit-scrollbar{display:none}.links a{padding:9px 12px;font-size:14px}.hdr .cta{margin-left:auto;min-height:36px;padding:0 14px;font-size:14px}}
 @media (max-width:340px){.brand-word{display:none}}
 </style>
+<style>
+:root{--bg:#05080a;--ink:#EDEBE5;--mute:#A3A9A2;--line:rgba(237,235,229,.13);--card:rgba(9,13,11,.92);--g:#52CD86}
+body{background:radial-gradient(ellipse at 60% 0%,#0f1a22 0%,#05080a 70%) fixed;color:var(--ink)}
+.site-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:20px;padding:14px max(4vw,16px);background:rgba(5,8,10,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.site-nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--ink);text-decoration:none}
+.site-nav canvas{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(82,205,134,.45))}
+.site-nav .links{display:flex;gap:22px;font-size:14.5px;flex:0 1 auto;justify-content:flex-start}
+.site-nav .links a{color:#B3B9B2;text-decoration:none;padding:0;background:none;opacity:1;font-size:14.5px;font-weight:400;border-radius:0}
+.site-nav .links a:hover,.site-nav .links a.on{color:var(--g);background:none}
+.site-nav .navcta{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;font-size:14px;font-weight:600;border-radius:999px;text-decoration:none;color:var(--g);background:rgba(82,205,134,.1);border:1px solid rgba(82,205,134,.35);white-space:nowrap}
+.site-nav .navcta:hover{background:rgba(82,205,134,.2);color:var(--g)}
+@media (max-width:860px){.site-nav{flex-wrap:wrap;row-gap:8px}.site-nav .links{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none;gap:18px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.site-nav .links a{white-space:nowrap}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.btn{border-radius:14px}
+.btn-primary{background:var(--ink)}
+.site-foot{position:relative;padding:30px max(5vw,16px) 40px;font-size:13px;color:#7c827c;background:rgba(5,8,10,.92);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.site-foot a{color:#A3A9A2;text-decoration:none}.site-foot a:hover{color:var(--g)}
+.site-foot .fl{display:flex;gap:18px;flex-wrap:wrap}
+</style>
 <style>html{scroll-padding-top:84px}@media (max-width:720px){html{scroll-padding-top:112px}}</style>
 </head>
 <body>
-<div style="font-family:'TASA Orbiter',system-ui,sans-serif;color:#EDEBE5;background:#080B08;min-height:100%;position:relative;overflow-x:clip">
+<div style="font-family:'TASA Orbiter',system-ui,sans-serif;color:#EDEBE5;min-height:100%;position:relative;overflow-x:clip">
 
-  <!-- Band: the Settings tab's colours -->
-  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:540px;background-image:radial-gradient(rgba(8,11,8,.5) 1px,transparent 1.4px),linear-gradient(103deg,#FBD509 0%,#52CD86 50%,#3E98FF 100%);background-size:6px 6px,100% 100%;-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.7) 40%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.7) 40%,transparent 100%);opacity:.85"></div>
 
-  <header class="hdr">
-    <div class="hdr-in">
-      <a class="brand" href="/" aria-label="Amaviro home"><img class="brand-mark" src="/assets/logo-128.png" alt="" width="32" height="32"><span class="brand-word">Amaviro</span></a>
-      <nav class="links" aria-label="Main">
-        <a href="/features/">Features</a>
-        <a href="/plus/">Plus</a>
-        <a class="on" aria-current="page" href="/support/">Support</a>
-        <a href="#beta">Beta</a>
-      </nav>
-      <a class="btn btn-primary cta" href="/#download">Get Amaviro</a>
-    </div>
+  <header class="site-nav">
+    <a class="brand" href="/" aria-label="Amaviro home"><canvas id="logoGlobe" width="68" height="68" aria-hidden="true"></canvas>amaviro</a>
+    <nav class="links" aria-label="Main"><a href="/#sports">Sports</a><a href="/#fixit">Fix It</a><a href="/#watch">Watching</a><a href="/#widgets">Widgets</a><a href="/plus/">Plus</a><a class="on" aria-current="page" href="/support/">Support</a></nav>
+    <a class="navcta" href="/#get">Get Amaviro</a>
   </header>
 
   <section style="position:relative;max-width:1200px;margin:0 auto;padding:64px 24px 30px;display:flex;flex-direction:column;gap:18px">
@@ -165,7 +175,7 @@ a{color:#EDEBE5}a:hover{color:#FFFFFF}
       <span style="font-size:22px;font-weight:600">Still stuck?</span>
       <p style="margin:0;font-size:15px;line-height:1.55;color:#979D97">Email us from the app (Settings, About Amaviro, Contact Support) so your app version and device are included. We can't help with your provider's account or billing.</p>
       <a class="btn btn-primary" href="mailto:support@amaviro.app">Email Support</a>
-      <a class="btn btn-outline" href="https://discord.gg/vtu5hDkdbZ">Join the Discord</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn btn-outline" href="https://discord.gg/vtu5hDkdbZ">Ask on Discord</a><a class="btn btn-outline" href="https://www.reddit.com/r/amaviro/">Ask on Reddit</a></div>
       <span style="font-size:13px;color:#808781">Usually answered within 2 working days.</span>
     </aside>
   </section>
@@ -174,16 +184,16 @@ a{color:#EDEBE5}a:hover{color:#FFFFFF}
   <section id="beta" style="max-width:1200px;margin:0 auto;padding:40px 24px 100px;display:flex;flex-direction:column;gap:22px">
     <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-end;justify-content:space-between">
       <div style="display:flex;flex-direction:column;gap:14px;max-width:700px">
-        <span class="lbl" style="color:#52CD86">TestFlight beta</span>
+        <span class="lbl" style="color:#52CD86">Betas</span>
         <h2 style="margin:0;font-size:44px;line-height:1.08;letter-spacing:-.02em;font-weight:700">Try what's next, and tell us what breaks.</h2>
-        <p style="margin:0;font-size:17px;line-height:1.55;color:#979D97">Betas come through Apple's TestFlight app on iPhone, iPad, Mac and Apple TV. Every Plus feature is open while you test, and nothing you buy in a beta is charged. As a thank-you, testers get a founders’ code for Lifetime at £39.99 (usually £49.99) when Amaviro launches.</p>
+        <p style="margin:0;font-size:17px;line-height:1.55;color:#979D97">Apple betas come through the TestFlight app on iPhone, iPad, Mac and Apple TV; Android betas install with the Downloader app, and the app offers each new one. Every Plus feature is open while you test, and nothing you buy in a beta is charged. As a thank-you, testers get a founders’ code for Lifetime at £39.99 (usually £49.99) when Amaviro launches.</p>
       </div>
       <a class="btn btn-primary" href="https://testflight.apple.com/join/N3fmKE4F">Join the Beta on TestFlight</a>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
       <div class="card" style="padding:26px;display:flex;flex-direction:column;gap:10px">
         <span class="lbl">How betas are numbered</span>
-        <span style="font-size:16px;line-height:1.55">Each beta has a number: <span class="mono">Beta 12</span> is version <span class="mono">0.9 (12)</span> in TestFlight, the same on every device. Settings, About Amaviro shows yours.</span>
+        <span style="font-size:16px;line-height:1.55">Each beta has a number: <span class="mono">Beta 12</span> is version <span class="mono">0.9 (12)</span>. Apple and Android are numbered separately. Settings, About shows yours.</span>
         <span style="font-size:15px;line-height:1.55;color:#979D97">Please quote the beta number when you report something. Fixes arrive in a later beta.</span>
       </div>
       <div class="card" style="padding:26px;display:flex;flex-direction:column;gap:10px">
@@ -191,43 +201,45 @@ a{color:#EDEBE5}a:hover{color:#FFFFFF}
         <span style="font-size:16px;line-height:1.55">Take a screenshot in Amaviro and tap Share Beta Feedback, or open TestFlight and tap Send Beta Feedback.</span>
         <span style="font-size:15px;line-height:1.55;color:#979D97">Say what you pressed, what you expected and what happened. Leave out your provider's login.</span>
       </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
       <div class="card" style="padding:26px;display:flex;flex-direction:column;gap:12px">
-        <span style="display:flex;align-items:center;justify-content:space-between"><span class="lbl">Latest beta</span><span class="mono" style="font-size:12px;color:#EDEBE5;border:1px solid #2C322D;padding:3px 8px">BETA 23</span></span>
-        <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.5;color:#EDEBE5">
-          <li>The server line on Now checks your provider without signing in, so it no longer says Not Answering when the server is fine.</li>
-          <li>Refresh finishes in about a second; your channel list updates in the background.</li>
-          <li>Where to Watch keeps every channel while the TV guide refreshes.</li>
-        </ul>
-        
+        <span style="display:flex;align-items:center;justify-content:space-between"><span class="lbl">Latest Apple beta</span><span class="mono" style="font-size:12px;color:#EDEBE5;border:1px solid #2C322D;padding:3px 8px">BETA 31</span></span>
+        <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.5;color:#EDEBE5"><li>Radio buttons for choices in Settings</li></ul>
+        <a href="https://testflight.apple.com/join/N3fmKE4F" style="font-size:15px">Get it on TestFlight</a><span style="font-size:13px;color:#808781">11 December 2026</span>
+      </div>
+      <div class="card" style="padding:26px;display:flex;flex-direction:column;gap:12px">
+        <span style="display:flex;align-items:center;justify-content:space-between"><span class="lbl">Latest Android beta</span><span class="mono" style="font-size:12px;color:#EDEBE5;border:1px solid #2C322D;padding:3px 8px">BETA 43</span></span>
+        <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.5;color:#EDEBE5"><li>A frozen channel comes back faster</li><li>No more lock-up when the player switches</li></ul>
+        <span style="font-size:15px;line-height:1.5;color:#979D97">Downloader code <span class="mono">1860408</span> (64-bit) or <span class="mono">4428276</span> (32-bit).</span><span style="font-size:13px;color:#808781">11 December 2026</span>
       </div>
     </div>
   </section>
 
-  <footer class="nav" style="border-top:1px solid #2C322D">
-    <div style="max-width:1200px;margin:0 auto;padding:32px 24px;display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center">
-      <span style="font-size:13px;color:#979D97">© 2026 Ataur Rahman · Amaviro doesn't include any channels or streams.</span>
-      <span style="display:flex;flex-wrap:wrap;gap:24px"><a href="/features/">Features</a><a href="/privacy/">Privacy</a><a href="/privacy/#terms">Terms</a><a href="https://discord.gg/vtu5hDkdbZ">Discord</a></span>
-    </div>
+  <footer class="site-foot">
+    <div style="max-width:560px">© 2026 Ataur Rahman · Amaviro is a video player. It doesn't include or sell any channels or streams, and isn't linked to any TV provider.</div>
+    <div class="fl"><a href="/privacy/">Privacy Policy</a><a href="/privacy/#terms">Terms of Use</a><a href="/features/">Features</a><a href="/support/">Support</a><a href="https://discord.gg/vtu5hDkdbZ">Discord</a><a href="https://www.reddit.com/r/amaviro/">Reddit</a></div>
   </footer>
 </div>
 <script>
-// Support and Beta share this page: the header marks Beta while you're at the beta section (from the Beta link, or
-// scrolled there), and Support elsewhere, so only one is ever highlighted.
+// The logo: the Amaviro letter globe, small As on a slowly turning sphere (as on Home; never any text over it).
 (() => {
-  const links = [...document.querySelectorAll('.links a')];
-  const support = links.find(a => a.getAttribute('href') === '/support/');
-  const beta = links.find(a => a.getAttribute('href') === '#beta' || a.getAttribute('href') === '/support/#beta');
-  const section = document.getElementById('beta');
-  if (!support || !beta || !section) return;
-  function mark(atBeta) {
-    for (const [a, on] of [[support, !atBeta], [beta, atBeta]]) {
-      a.classList.toggle('on', on);
-      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    }
-  }
-  const io = new IntersectionObserver(es => { for (const e of es) mark(e.isIntersecting); }, { rootMargin: '-45% 0px -45% 0px' });
-  io.observe(section);
-  mark(location.hash === '#beta');
+  const c = document.getElementById('logoGlobe'); if (!c) return;
+  const g = c.getContext('2d'), N = 64, pts = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), t = i * 2.39996; pts.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
+  let a = 0, last = 0;
+  const draw = (now) => {
+    if (!document.hidden && now - last > 40) { last = now; a += still ? 0 : 0.02;
+      g.clearRect(0, 0, 68, 68); g.textAlign = 'center'; g.textBaseline = 'middle';
+      const tilt = 0.35, list = pts.map(([x, y, z]) => { const x1 = x * Math.cos(a) + z * Math.sin(a), z1 = -x * Math.sin(a) + z * Math.cos(a);
+        return [x1, y * Math.cos(tilt) - z1 * Math.sin(tilt), y * Math.sin(tilt) + z1 * Math.cos(tilt)]; }).sort((p, q) => p[2] - q[2]);
+      for (const [x, y, z] of list) { const d = (z + 1) / 2;
+        g.font = `600 ${(5 + d * 6).toFixed(1)}px 'Geist Mono', monospace`; g.globalAlpha = 0.15 + d * 0.85;
+        g.fillStyle = d > 0.55 ? '#7fe0a8' : '#2f8a57'; g.fillText('A', 34 + x * 28, 34 + y * 28); }
+      g.globalAlpha = 1; }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
 })();
 </script>
 </body>
