@@ -228,7 +228,24 @@ body{background:radial-gradient(ellipse at 60% 0%,#0f1a22 0%,#05080a 70%) fixed;
 .site-foot{position:relative;padding:30px max(5vw,16px) 40px;font-size:13px;color:#7c827c;background:rgba(5,8,10,.92);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
 .site-foot a{color:#A3A9A2;text-decoration:none}.site-foot a:hover{color:var(--g)}
 .site-foot .fl{display:flex;gap:18px;flex-wrap:wrap}
+.site-city{position:fixed;inset:-5%;z-index:0;pointer-events:none;background:#05080a url(/assets/city-night.jpg) center/cover no-repeat;opacity:.6;animation:cityDrift 80s ease-in-out infinite alternate;will-change:transform}
+.site-shade{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,8,10,.95) 0%,rgba(5,8,10,.86) 42%,rgba(5,8,10,.6) 72%,rgba(5,8,10,.45) 100%),linear-gradient(180deg,rgba(5,8,10,.25) 0%,rgba(5,8,10,0) 30%,rgba(5,8,10,.7) 100%)}
+.site-page{position:relative;z-index:1}
+@keyframes cityDrift{from{transform:scale(1.04) translate(-1.2%,.6%)}to{transform:scale(1.1) translate(1.4%,-.8%)}}
+@media (max-width:860px){.site-city{background-image:url(/assets/city-night-small.jpg);opacity:.5}.site-shade{background:linear-gradient(180deg,rgba(5,8,10,.7) 0%,rgba(5,8,10,.88) 45%,rgba(5,8,10,.95) 100%)}}
+@media (prefers-reduced-motion:reduce){.site-city{animation:none}}
 </style>"""
+
+CITY_JS = """<script>
+// The city behind the page leans a little towards the pointer, as if you were flying over it (still for reduced motion).
+(() => {
+  const c = document.querySelector('.site-city'); if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let raf = 0;
+  addEventListener('pointermove', (e) => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0;
+    c.style.translate = `${(e.clientX / innerWidth - .5) * -18}px ${(e.clientY / innerHeight - .5) * -12}px`; }); }, { passive: true });
+  c.style.transition = 'translate 1.2s ease-out';
+})();
+</script>"""
 
 LOGO_JS = """<script>
 // The logo: the Amaviro letter globe, small As on a slowly turning sphere (as on Home; never any text over it).
@@ -282,7 +299,10 @@ def chrome(page, address, file):
     if n != 1: sys.exit(f"{file}: the header wasn't found")
     page, n = re.subn(r'<footer class="nav".*?</footer>', lambda m: site_footer(), page, count=1, flags=re.S)
     if n != 1: sys.exit(f"{file}: the footer wasn't found")
-    return page.replace("color:#EDEBE5;background:#080B08;min-height:100%", "color:#EDEBE5;min-height:100%", 1)
+    page = page.replace('<div style="font-family:\'TASA Orbiter\'', '<div class="site-page" style="font-family:\'TASA Orbiter\'', 1)
+    # The night city behind every page: Home's city, as a still (static/assets/city-night.jpg) that drifts slowly.
+    return ('<div class="site-city" aria-hidden="true"></div><div class="site-shade" aria-hidden="true"></div>\n'
+            + page.replace("color:#EDEBE5;background:#080B08;min-height:100%", "color:#EDEBE5;min-height:100%", 1))
 
 # MARK: Latest builds
 
@@ -323,7 +343,7 @@ def build(design, address):
         globe = method_source(re.search(r'data-dc-script[^>]*>(.*?)</script>', src, re.S).group(1), "startGlobe")
         script = TOUR_JS + "\n<script>\n// The letter globe, as in the app: drag to spin.\n(() => { const o = {\n" + globe + "\n}; o.startGlobe(); })();\n</script>"
     page = fix_links(chrome(fill(page, design), address, design))
-    script += LOGO_JS
+    script += LOGO_JS + CITY_JS
     helmet = fix_links(helmet)
     url = f"https://{DOMAIN}{address}"
     desc = html.escape(CFG["description"])
