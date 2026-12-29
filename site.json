@@ -7,10 +7,10 @@
   "appStoreURL": null,
   "privacyUpdated": "21 November 2026",
   "latestBeta": {
-    "number": 31,
-    "date": "11 December 2026",
+    "number": 32,
+    "date": "29 December 2026",
     "items": [
-      "Radio buttons for choices in Settings"
+      "Getting round long channel lists quickly (you asked for this)"
     ]
   },
   "latestAndroid": {
